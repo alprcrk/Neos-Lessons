@@ -12,7 +12,7 @@ class PackageTypeAdmin(admin.ModelAdmin):
 
 @admin.register(UserInfo)
 class UserInfoAdmin(admin.ModelAdmin):
-    list_display=('user','id')
+    list_display=('user', 'package', 'end_package', 'id')
 
 @admin.register(ProfilFoto)
 class ProfilFoto(admin.ModelAdmin):
@@ -26,3 +26,10 @@ admin.site.register(Bildirim)
 from .models import Notification
 
 
+
+
+@admin.register(PaymentAttempt)
+class PaymentAttemptAdmin(admin.ModelAdmin):
+    list_display = ('user', 'plan', 'amount', 'status', 'created_at')
+    list_filter = ('status', 'plan')
+    readonly_fields = ('token',)

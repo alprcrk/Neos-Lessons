@@ -259,7 +259,7 @@
                         </div>
                         <div class="d-flex mt-0">
                             <p class="fw-bold me-5 d-inline">Abonelik Bitiş Tarihi : </p>
-                            <p class="d-inline">{{ userinfo.end_package }}</p>
+                            <p class="d-inline">{{ userinfo.end_package|date:"d.m.Y"|default:"-" }}</p>
                         </div>
                         <hr>
                         <h5>Bildirim Tercihleriniz</h5>

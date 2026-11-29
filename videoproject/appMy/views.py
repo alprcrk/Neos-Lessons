@@ -1,277 +1,222 @@
-from django.shortcuts import render, redirect, get_object_or_404, HttpResponseRedirect
-from django.db.models import Q
-from django.contrib.auth.models import User
-from .models import *
-from appUser.models import *
-from appCategory.models import *
+import random
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-import random
-from django.http import FileResponse
+from django.db.models import Avg
+from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import cache_control
-from appUser.views import *
-from appUser.signals import *
-from django.db.models.signals import post_save, post_delete
-from appMy.models import Movie
-from django.dispatch import receiver
-from appUser.models import Movie, Profil, Subcategory, Category, Mylist, SeriesVideo, MoviesVideo, Series
+
+from appCategory.models import *
+from appUser.models import Mylist, Profil
+from appUser.utils import get_own_profil, subscription_required
+from .models import *
+
+from appUser import signals  # noqa: F401  (sinyallerin yüklenmesi için)
+
+
+def _random_subcategories(count=5):
+    subcategories = list(Subcategory.objects.all())
+    return random.sample(subcategories, min(count, len(subcategories)))
+
 
 def indexPage(request):
-    series = Series.objects.all()
-    movies = Movie.objects.all()
     if request.user.is_authenticated:
         return redirect('ProfileUser')
-    context={
-        'series':series,
-        'movies':movies,
+    context = {
+        'series': Series.objects.all(),
+        'movies': Movie.objects.all(),
     }
-    return render(request, 'index.html',context)
+    return render(request, 'index.html', context)
 
 
 def ContactUs(request, pid=None):
     profil = None
-    if pid:
-        profil = Profil.objects.get(id=pid)
-
-    # if request.method == "POST":
-    #     name = request.POST["name"]
-    #     email = request.POST["email"]
-    #     title = request.POST["title"]
-    #     text = request.POST["text"]
-
-    #     contact = Contact(name=name,email=email,title=title,text=text)
-    #     contact.save()
-    #     return HttpResponseRedirect("/#contact")
-    context = {
-        "profil": profil,
-    }
-    return render(request, 'contact.html', context)
-
-from django.contrib import messages
-from django.db.models.signals import post_save
-from django.dispatch import receiver
-
-
+    if pid and request.user.is_authenticated:
+        profil = Profil.objects.filter(id=pid, user=request.user).first()
+    return render(request, 'contact.html', {"profil": profil})
 
 
 @login_required(login_url="/LoginUser/")
-def index(request, pid, slug="all"): 
-    profil = Profil.objects.get(id=pid)
-    subcategory = Subcategory.objects.all()
-    categorys = Category.objects.all()
-    mylist = Mylist.objects.filter(profil=profil)
-    seriesvideo = SeriesVideo.objects.all()
-    moviesvideo = MoviesVideo.objects.all()
-    canli = CanlıVideo.objects.all()
-    
-    # varsayılan olarak her iki değişken 'None' atanır.
+def index(request, pid, slug="all"):
+    profil = get_own_profil(request, pid)
+
     movies, series = None, None
-    
     if slug == 'all':
         movies = Movie.objects.all().order_by('-id')
         series = Series.objects.all().order_by('-id')
     elif slug == 'dizi':
         series = Series.objects.all().order_by('-id')
     elif slug == 'film':
-        movies= Movie.objects.all().order_by('-id')
+        movies = Movie.objects.all().order_by('-id')
 
-      
-    context ={
-         "title": "Anasayfa",
-         "series": series,
-         "movies": movies,
-         'profil': profil,
-         'subcategory': subcategory,
-         'categorys': categorys,
-         'mylist': mylist,
-         'seriesvideo': seriesvideo,
-         "moviesvideo":moviesvideo,
-         'canli':canli,
-       }
-    return render(request,'girisli_index.html',context)
+    context = {
+        "title": "Anasayfa",
+        "series": series,
+        "movies": movies,
+        'profil': profil,
+        'subcategory': Subcategory.objects.all(),
+        'categorys': Category.objects.all(),
+        'mylist': Mylist.objects.filter(profil=profil),
+        'seriesvideo': SeriesVideo.objects.all(),
+        "moviesvideo": MoviesVideo.objects.all(),
+        'canli': CanlıVideo.objects.all(),
+    }
+    return render(request, 'girisli_index.html', context)
+
+
+def _add_to_mylist(request, profil, **item):
+    _, created = Mylist.objects.get_or_create(profil=profil, **item)
+    if not created:
+        messages.info(request, "Bu içerik zaten listenizde.")
 
 
 @login_required(login_url="/LoginUser/")
 def Dizindex(request, pid):
-    profil = Profil.objects.get(id=pid)
-    subcategory = list(Subcategory.objects.all())
-    subcategory = random.sample(subcategory, 5)
-    categorys = Category.objects.all()
-    mylist = Mylist.objects.filter(profil=profil)
-    seriesvideo = SeriesVideo.objects.all()
-    moviesvideo = MoviesVideo.objects.all()
-    series = Series.objects.all()
+    profil = get_own_profil(request, pid)
 
     if request.method == "POST" and request.POST.get('submit') == "myListSeries":
-        movieid = request.POST.get('movieid')
-        mylistem = Series.objects.get(id=movieid)
-        mylistem = Mylist(profil=profil, series=mylistem)
-        mylistem.save()
+        dizi = get_object_or_404(Series, id=request.POST.get('movieid'))
+        _add_to_mylist(request, profil, series=dizi)
+        return redirect('Dizindex', pid=profil.id)
 
     context = {
         "title": "Anasayfa",
-        "series": series,
+        "series": Series.objects.all(),
         'profil': profil,
-        'subcategory': subcategory,
-        'categorys': categorys,
-        'mylist': mylist,
-        'seriesvideo': seriesvideo,
-        'moviesvideo': moviesvideo,
+        'subcategory': _random_subcategories(),
+        'categorys': Category.objects.all(),
+        'mylist': Mylist.objects.filter(profil=profil),
+        'seriesvideo': SeriesVideo.objects.all(),
+        'moviesvideo': MoviesVideo.objects.all(),
     }
     return render(request, 'Dizi.html', context)
 
+
 @login_required(login_url="/LoginUser/")
 def Filmindex(request, pid):
-    profil = Profil.objects.get(id=pid)
-    subcategory = list(Subcategory.objects.all())
-    subcategory = random.sample(subcategory, 5)
-    categorys = Category.objects.all()
-    mylist = Mylist.objects.filter(profil=profil)
-    seriesvideo = SeriesVideo.objects.all()
-    moviesvideo = MoviesVideo.objects.all()
-    movies = Movie.objects.all()
+    profil = get_own_profil(request, pid)
 
     if request.method == "POST" and request.POST.get('submit') == "myListMovies":
-        movieid = request.POST.get('movieid')
-        mylistem = Movie.objects.get(id=movieid)
-        mylistem = Mylist(profil=profil, movies=mylistem)
-        mylistem.save()
+        film = get_object_or_404(Movie, id=request.POST.get('movieid'))
+        _add_to_mylist(request, profil, movies=film)
+        return redirect('Filmindex', pid=profil.id)
 
     context = {
         "title": "Anasayfa",
         'profil': profil,
-        'subcategory': subcategory,
-        'categorys': categorys,
-        'movies': movies,
-        'mylist': mylist,
-        'seriesvideo': seriesvideo,
-        'moviesvideo': moviesvideo,
+        'subcategory': _random_subcategories(),
+        'categorys': Category.objects.all(),
+        'movies': Movie.objects.all(),
+        'mylist': Mylist.objects.filter(profil=profil),
+        'seriesvideo': SeriesVideo.objects.all(),
+        'moviesvideo': MoviesVideo.objects.all(),
     }
     return render(request, 'Film.html', context)
 
 
+def _handle_comment(request, **target):
+    """Yorum + 1-5 arası puan kaydeder. Geçerliyse True döner."""
+    text = (request.POST.get("text") or "").strip()
+    try:
+        star = int(request.POST.get("star"))
+    except (TypeError, ValueError):
+        star = 0
+    if not text:
+        messages.warning(request, "Yorum boş olamaz.")
+        return False
+    if not 1 <= star <= 5:
+        messages.warning(request, "Lütfen 1 ile 5 arasında bir puan seçin.")
+        return False
+    Comment.objects.create(user=request.user, text=text[:800], star=star, **target)
+    messages.success(request, "Yorumunuz eklendi.")
+    return True
+
+
+def _rating(comments):
+    avg = comments.aggregate(avg=Avg('star'))['avg']
+    return round(avg, 1) if avg is not None else None
+
+
+@login_required(login_url="/LoginUser/")
 def ContentDetail(request, pid, sid):
-    profil = Profil.objects.get(id=pid)
-    movies = Movie.objects.get(id=sid)
-    categorys = Category.objects.all()
-    video = MoviesVideo.objects.all()
-    # dizi = Series.objects.get(id=uid)
-    # comments = Comment.objects.filter(series=dizi).order_by("-star")
-    # puan=0
-    # if request.method == "POST":
-    #     submit = request.POST.get("submit")
-    #     if submit == "comment":
-    #       text = request.POST.get("text")
-    #       try:
-    #             star = int(request.POST.get("star"))
-    #       except:
-    #             return redirect('/MovieX/'+ uid + '/ContentDetail')
+    profil = get_own_profil(request, pid)
+    movies = get_object_or_404(Movie, id=sid)
 
-    #       comment = Comment(user=request.user,series=dizi,text=text,star=star)
-    #       comment.save()
+    if request.method == "POST" and request.POST.get("submit") == "comment":
+        _handle_comment(request, movie=movies)
+        return redirect('ContentDetail', pid=profil.id, sid=movies.id)
 
-    #       for i in comments:
-    #            puan += i.star
-
-    #       dizi.stars = round(puan/len(comments),1)
-    #       dizi.save()
-    #       return redirect('/Moviex/'+ uid + '/ContentDetail')
+    comments = Comment.objects.filter(movie=movies).select_related('user')
+    rating = _rating(comments)
     context = {
         "movies": movies,
         "profil": profil,
-        'categorys': categorys,
-        'video':video,
+        'categorys': Category.objects.all(),
+        'video': MoviesVideo.objects.all(),
+        'comments': comments,
+        'rating': rating,
+        'rating_stars': int(round(rating)) if rating else 0,
     }
     return render(request, 'movie-detail.html', context)
 
+
+@login_required(login_url="/LoginUser/")
 def SeriesDetail(request, pid, sid):
-    profil = Profil.objects.get(id=pid)
-    series = Series.objects.get(id=sid)
-    video = SeriesVideo.objects.all()
-    categorys = Category.objects.all()
-    # dizi = Series.objects.get(id=uid)
-    # comments = Comment.objects.filter(series=dizi).order_by("-star")
-    # puan=0
-    # if request.method == "POST":
-    #     submit = request.POST.get("submit")
-    #     if submit == "comment":
-    #       text = request.POST.get("text")
-    #       try:
-    #             star = int(request.POST.get("star"))
-    #       except:
-    #             return redirect('/MovieX/'+ uid + '/ContentDetail')
+    profil = get_own_profil(request, pid)
+    series = get_object_or_404(Series, id=sid)
 
-    #       comment = Comment(user=request.user,series=dizi,text=text,star=star)
-    #       comment.save()
+    if request.method == "POST" and request.POST.get("submit") == "comment":
+        _handle_comment(request, series=series)
+        return redirect('SeriesDetail', pid=profil.id, sid=series.id)
 
-    #       for i in comments:
-    #            puan += i.star
-
-    #       dizi.stars = round(puan/len(comments),1)
-    #       dizi.save()
-    #       return redirect('/Moviex/'+ uid + '/ContentDetail')
+    comments = Comment.objects.filter(series=series).select_related('user')
+    rating = _rating(comments)
     context = {
         "series": series,
         "profil": profil,
-        'categorys': categorys,
-        'video':video,
+        'categorys': Category.objects.all(),
+        'video': SeriesVideo.objects.all(),
+        'comments': comments,
+        'rating': rating,
+        'rating_stars': int(round(rating)) if rating else 0,
     }
     return render(request, 'series-detail.html', context)
 
 
-def searchMovies(request,pid):
-    profil = Profil.objects.get(id=pid)
-    subcategory = Subcategory.objects.all()
-    if 'q' in request.GET and request.GET['q'] != "":
-        print("Burada",request.GET)
-        q = request.GET['q']
-        series = Series.objects.filter(title__icontains=q)
-        print(series)
-        movies = Movie.objects.filter(title__icontains=q)
-        print(movies)
-    else:
-        return redirect('girisli_index.html')
+@login_required(login_url="/LoginUser/")
+def searchMovies(request, pid):
+    profil = get_own_profil(request, pid)
+    q = (request.GET.get('q') or '').strip()
+    if not q:
+        return redirect('index', pid=profil.id)
     return render(request, 'girisli_index.html', {
-            'series': series,
-            'profil': profil,
-            'movies': movies,
-            'subcategory':subcategory,
-            })
-
+        'series': Series.objects.filter(title__icontains=q),
+        'movies': Movie.objects.filter(title__icontains=q),
+        'profil': profil,
+        'subcategory': Subcategory.objects.all(),
+        'categorys': Category.objects.all(),
+        'mylist': Mylist.objects.filter(profil=profil),
+        'q': q,
+    })
 
 
 def SssPage(request, pid=None):
     profil = None
-    if pid:
-        profil = Profil.objects.get(id=pid)
-
-    context = {
-        "profil": profil,
-    }
-    return render(request, 'sss.html', context)
-
-def WatchMovie(request,mid,pid):
-    profil = Profil.objects.get(id=pid)
-    video = MoviesVideo.objects.get(id=mid)
-    context={
-        "video":video,
-        'profil':profil,
-    }
-    return render(request,'watch-movie.html',context)
+    if pid and request.user.is_authenticated:
+        profil = Profil.objects.filter(id=pid, user=request.user).first()
+    return render(request, 'sss.html', {"profil": profil})
 
 
+@subscription_required
+def WatchMovie(request, mid, pid):
+    profil = get_own_profil(request, pid)
+    video = get_object_or_404(MoviesVideo, id=mid)
+    return render(request, 'watch-movie.html', {"video": video, 'profil': profil})
 
-@cache_control(max_age=3600)  # 1 saat önbelleğe alma süresi
+
+@subscription_required
+@cache_control(private=True, max_age=3600)  # yalnızca kullanıcının tarayıcısında önbelleğe alınır
 def WatchSeries(request, mid, pid):
-    profil = Profil.objects.get(id=pid) 
-    videos = SeriesVideo.objects.get(id=mid)
-    context = {
-        "videos": videos,
-        "profil": profil,
-    }
-    
-    return render(request, 'watch-series.html', context)
-
-
-
-
+    profil = get_own_profil(request, pid)
+    videos = get_object_or_404(SeriesVideo, id=mid)
+    return render(request, 'watch-series.html', {"videos": videos, "profil": profil})

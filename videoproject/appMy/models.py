@@ -50,7 +50,7 @@ class Movie(models.Model):
     title = models.CharField(("Film Adı"), max_length=50)
     text = models.TextField(("Film Açıklama"), max_length=500, blank=True)
     image = models.ImageField(("Film Resim"), upload_to=None, blank=True, null=True)
-    yil = models.PositiveIntegerField(default=current_year(), validators=[MinValueValidator(1984), max_value_current_year])
+    yil = models.PositiveIntegerField(default=current_year, validators=[MinValueValidator(1984), max_value_current_year])
     category = models.ForeignKey(Category, verbose_name=("Category"), on_delete=models.CASCADE, blank=True, null=True)
     subcategory = models.ManyToManyField(Subcategory, verbose_name=("Alt Category"), blank=True)
     cast = models.TextField(("Oyuncular"), max_length=500, blank=True)
@@ -77,7 +77,7 @@ class Series(models.Model):
     image=models.ImageField(("Dizi Resim"), upload_to=None,)
     category=models.ForeignKey(Category, verbose_name=("Category"), on_delete=models.CASCADE)
     subcategory=models.ManyToManyField(Subcategory, verbose_name=("Alt Category"),blank=True)
-    year=models.PositiveIntegerField(default=current_year(), validators=[MinValueValidator(1984), max_value_current_year])
+    year=models.PositiveIntegerField(default=current_year, validators=[MinValueValidator(1984), max_value_current_year])
     cast=models.TextField(("Oyuncular"),max_length=500)
     director=models.CharField(("Yönetmen"), max_length=50)
     writers=models.CharField(("Senarist"), max_length=50)
@@ -96,11 +96,14 @@ class Series(models.Model):
 
 class Comment(models.Model):
     user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.CASCADE)
-    movie = models.ForeignKey(Movie, verbose_name=("Film"),blank=True, on_delete=models.CASCADE)
-    series = models.ForeignKey(Series, verbose_name=("Dizi"),blank=True, on_delete=models.CASCADE)
+    movie = models.ForeignKey(Movie, verbose_name=("Film"), blank=True, null=True, on_delete=models.CASCADE)
+    series = models.ForeignKey(Series, verbose_name=("Dizi"), blank=True, null=True, on_delete=models.CASCADE)
     text = models.TextField(("Yorum"),max_length=800)
     date_now = models.DateTimeField(("Tarih ve Saat"), auto_now_add=True) 
     star = models.IntegerField(("Yorum Puanı"),default=5)
+
+    class Meta:
+        ordering = ['-date_now']
 
 
 

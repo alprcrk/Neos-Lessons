@@ -4,7 +4,6 @@ from django.dispatch import receiver
 from .models import *
 from appMy.models import *
 from django.contrib import messages
-from appMy.views import index
 
 from django.dispatch import Signal
 

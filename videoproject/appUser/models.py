@@ -32,17 +32,36 @@ class PackageType(models.Model):
 class UserInfo(models.Model):
     user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.CASCADE)
     tel = models.CharField(max_length=12)
-    password = models.CharField(("Password"), max_length=50,default="-")
+    # Not: Şifreler yalnızca Django'nun User modelinde, hash'lenmiş olarak tutulur.
     dogum_tarihi = models.DateField(("Doğum Tarihi"),blank=True,null=True)
     package = models.CharField(("Paket Tipi"), max_length=50,null=True,blank=True)
-    end_package = models.CharField(("Bitiş Tarihi"), max_length=50, null=True,blank=True)
+    end_package = models.DateField(("Bitiş Tarihi"), null=True, blank=True)
+
+    def has_active_package(self):
+        return bool(self.package) and self.end_package is not None and self.end_package >= date.today()
 
     def days_remaining(self):
-        today = date.today()
-        remaining = self.end_package - today
-        return remaining.days
-    
-#     credit_card=
+        if not self.end_package:
+            return 0
+        return max((self.end_package - date.today()).days, 0)
+
+
+class PaymentAttempt(models.Model):
+    """iyzico ödeme formu başlatıldığında oluşturulur; geri dönüşte token ile eşleştirilir."""
+    STATUS = (
+        ('pending', 'Bekliyor'),
+        ('success', 'Başarılı'),
+        ('failure', 'Başarısız'),
+    )
+    user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.CASCADE)
+    token = models.CharField(("iyzico Token"), max_length=255, unique=True)
+    plan = models.CharField(("Paket"), max_length=20)
+    amount = models.DecimalField(("Tutar"), max_digits=8, decimal_places=2)
+    status = models.CharField(("Durum"), max_length=10, choices=STATUS, default='pending')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user} - {self.plan} - {self.status}"
 
 
 class Profil(models.Model):

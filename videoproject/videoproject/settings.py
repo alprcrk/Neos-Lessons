@@ -9,7 +9,6 @@ https://docs.djangoproject.com/en/4.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 """
-import requests
 import os
 from pathlib import Path
 
@@ -19,16 +18,27 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+# .env dosyası varsa (bkz. .env.example) değerleri ortam değişkeni olarak yükle
+_env_file = BASE_DIR / '.env'
+if _env_file.exists():
+    for _line in _env_file.read_text(encoding='utf-8').splitlines():
+        _line = _line.strip()
+        if _line and not _line.startswith('#') and '=' in _line:
+            _key, _value = _line.split('=', 1)
+            os.environ.setdefault(_key.strip(), _value.strip())
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = '***REMOVED***'
+# Gizli bilgiler koda yazılmaz; ortam değişkenlerinden okunur (bkz. .env.example)
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-insecure-key-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h]
 
 
 # Application definition
@@ -41,7 +51,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'appMy',
-    'requests',
     'appUser',
     'appProfile',
     'appVideo',
@@ -58,7 +67,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'request.middleware.RequestMiddleware',
     'appMy.middleware.RangesMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     
@@ -144,12 +152,25 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_USE_TLS = True
 EMAIL_PORT = 587
-EMAIL_HOST_USER = 'yapanfatih78@gmail.com'
-EMAIL_HOST_PASSWORD = '***REMOVED***'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'noreply@moviex.local'
+# E-posta bilgisi verilmemişse e-postalar (aktivasyon, şifre sıfırlama) terminale yazılır
+EMAIL_BACKEND = (
+    'django.core.mail.backends.smtp.EmailBackend' if EMAIL_HOST_PASSWORD
+    else 'django.core.mail.backends.console.EmailBackend'
+)
+
+# iyzico ödeme (varsayılan: test/sandbox ortamı)
+IYZICO_API_KEY = os.environ.get('IYZICO_API_KEY', '')
+IYZICO_SECRET_KEY = os.environ.get('IYZICO_SECRET_KEY', '')
+IYZICO_BASE_URL = os.environ.get('IYZICO_BASE_URL', 'sandbox-api.iyzipay.com')
+
+LOGIN_URL = '/LoginUser/'
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24  # şifre sıfırlama bağlantısı 1 gün geçerli
 
 
 # Gmail ve password

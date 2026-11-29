@@ -5,7 +5,7 @@ from django.conf import settings
 from appMy.views import *
 from appUser.views import *
 from appProfile.views import *
-from appUser.views import activate_account
+from appUser.views import activate_account, password_reset_confirm
 from appVideo.views import *
 
 
@@ -20,8 +20,6 @@ urlpatterns = [
     # path('Moviex/<pid>/category/all/', index, name="index"),
     # path('Moviex/<pid>/category/<slug>/', index, name="index"),
     path('Moviex/<pid>/SeriesDetail/<sid>',SeriesDetail, name='SeriesDetail'),
-    path('Moviex/<pid>/ContentDetail/<sid>', ContentDetail, name='ContentDetail'),
-    path('Moviex/<pid>/ContentDetail/', ContentDetail, name='ContentDetail'),
     path('<pid>/ContactUs/', ContactUs, name="ContactUswithpid"),
     path('ContactUs/', ContactUs, name="ContactUs"),
     path('<pid>/Sss/', SssPage, name='SssPagewithpid'),
@@ -39,6 +37,7 @@ urlpatterns = [
     path('AddList/<pid>', AddList, name="AddList"),
     path('ListDel/<pid>', ListDel, name="ListDel"),
     path('sifreunutma/', sendMail, name='sifreunutma'),
+    path('sifre-sifirla/<str:uidb64>/<str:token>/', password_reset_confirm, name='password_reset_confirm'),
     path('activate/<str:uidb64>/<str:token>/',
          activate_account, name='activate_account'),
     path('UserDelete/<id>', UserDelete, name='UserDelete'),

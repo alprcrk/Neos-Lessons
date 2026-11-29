@@ -1,0 +1,15 @@
+# Sanal ortam
+myenv/
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Yerel veritabanı ve gizli ayarlar (gerçek kullanıcı verisi repoya girmemeli)
+db.sqlite3
+.env
+
+# Toplanan statik dosyalar
+static/

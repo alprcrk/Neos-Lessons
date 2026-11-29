@@ -335,7 +335,10 @@
                                 </div>
                             </div>
                             <!-- PROFİL DELETE -->
-                            <a href="{% url 'ProfileDel' i.id %}" type="button" class="btn btn-close  profilEdit" style="position: absolute; top: 0; left: 75px; cursor: pointer;display: none;border-radius: 50%; background-color: white !important;"></a>
+                            <form method="POST" action="{% url 'ProfileDel' i.id %}" onsubmit="return confirm('Bu profil silinsin mi?');" style="display: contents;">
+                                {% csrf_token %}
+                                <button type="submit" aria-label="Profili sil" class="btn btn-close  profilEdit" style="position: absolute; top: 0; left: 75px; cursor: pointer;display: none;border-radius: 50%; background-color: white !important;"></button>
+                            </form>
                         </div>
                             {% endif %}
                             <!-- PROFİL NAME -->

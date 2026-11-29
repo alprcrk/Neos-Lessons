@@ -145,12 +145,10 @@
 				{% csrf_token %}
 				<div class="product-detail">
 						<div class="mb-3">
-							<span class="fa fa-star checked"></span>
-							<span class="fa fa-star checked"></span>
-							<span class="fa fa-star checked"></span>
-							<span class="fa fa-star"></span>
-							<span class="fa fa-star"></span>
-							<span class="text-light">Rating </span>
+							{% for n in "12345"|make_list %}
+							<span class="fa fa-star{% if n|add:"0" <= rating_stars %} checked{% endif %}"></span>
+							{% endfor %}
+							<span class="text-light">{% if rating %}{{ rating }} / 5 ({{ comments|length }} yorum){% else %}Henüz puan yok{% endif %}</span>
 						</div>
 					<p>{{ series.text }} </p>
 					<p>Oyuncular: {{ series.cast }} </p>
@@ -235,8 +233,8 @@
 							</div>
 							<hr class="mb-0" style="visibility: hidden;">
 							<div class="comment-area ms-2 d-flex justify-content-between">	
-								<p>{{ i.text }}</p>
-								<span>{{ i.date_now }}</span>				
+								<p style="color: #EFEFEF;">{{ i.text }}</p>
+								<span style="color: #9aa0a6;">{{ i.date_now|date:"d.m.Y H:i" }}</span>				
 							</div>
 							
 						

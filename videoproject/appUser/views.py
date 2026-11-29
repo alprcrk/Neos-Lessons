@@ -1,206 +1,117 @@
-from django.shortcuts import render, redirect
-from django.contrib.auth import authenticate, login, logout
+import datetime
+import json
+import logging
+import uuid
+from decimal import Decimal
+
+import iyzipay
+from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from .models import *
-from .models import UserInfo
+from django.contrib.auth.tokens import default_token_generator
+from django.contrib.sites.shortcuts import get_current_site
+from django.core.mail import send_mail
+from django.db import transaction
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode, urlsafe_base64_encode
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
 from appCategory.models import *
 from appMy.models import *
-from django.conf import settings
-from django.core.mail import send_mail
-from django.contrib.sites.shortcuts import get_current_site
-from django.template.loader import render_to_string
-from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.utils.encoding import force_bytes
-from django.contrib.auth.tokens import default_token_generator
-from django.contrib.auth.decorators import login_required
-import iyzipay
-import json
-import requests
-from django.http import HttpResponse, HttpResponseRedirect
-from django.urls import reverse
-from django.views.decorators.http import require_http_methods
-from django.views.decorators.csrf import csrf_exempt
+from .models import *
+from .utils import get_own_profil, get_userinfo, is_strong_password, subscription_required
 
-def send_activation_email(request,user):
+logger = logging.getLogger(__name__)
+
+MAX_PROFILES = 5
+PASSWORD_RULE_MESSAGE = "Şifre en az 6 karakter olmalı, en az bir büyük harf ve bir rakam içermelidir."
+
+# Abonelik paketleri: fiyat ve süre tek yerden yönetilir (abonelik.html ile aynı fiyatlar)
+PLANS = {
+    'aylik': {'name': 'Aylık Ödeme Planı', 'price': Decimal('49.90'), 'days': 30},
+    'yillik': {'name': 'Yıllık Ödeme Planı', 'price': Decimal('478.80'), 'days': 365},
+}
+
+
+def _default_profile_image(foto_id):
+    foto = ProfilFoto.objects.filter(id=foto_id).first() or ProfilFoto.objects.first()
+    return foto.image if foto else ''
+
+
+# ---------------------------------------------------------------------------
+# E-posta işlemleri
+# ---------------------------------------------------------------------------
+
+def send_activation_email(request, user):
     current_site = get_current_site(request)
-    mail_subject = 'Hesabınızı Aktifleştirin'
     message = render_to_string('user/activation_email.html', {
         'user': user,
         'uid': urlsafe_base64_encode(force_bytes(user.pk)),
         'token': default_token_generator.make_token(user),
         'domain': current_site.domain,
     })
-    send_mail(mail_subject, message, settings.EMAIL_HOST_USER, [user.email])
+    send_mail('Hesabınızı Aktifleştirin', message, settings.DEFAULT_FROM_EMAIL, [user.email])
+
 
 def sendMail(request):
+    """Şifremi unuttum: şifre e-postayla GÖNDERİLMEZ, tek kullanımlık sıfırlama bağlantısı gönderilir."""
     if request.method == 'POST':
-        email = request.POST.get('email')
-        user = User.objects.get(email=email)
-        userinfo = UserInfo.objects.get(user=user)
-        subject = 'PAROLA HATIRLATMA'
-        message = "Merhaba :" + userinfo.user.first_name + " " + userinfo.user.last_name +  '\nKaldığın yerden izlemeye devam etmek için PAROLAN: ' + userinfo.password
-        email_from = settings.EMAIL_HOST_USER
-        recipient_list = [user.email]
-        send_mail( subject, message, email_from, recipient_list )
-        messages.success(request,'Şifreniz E-Posta adresinize gönderilmiştir.')
-        return redirect('LoginUser')
-    else:
-        return render(request, 'user/sifreunutma.html')
-
-def LoginUser(request):
-    if request.user.is_authenticated:
-        return redirect('ProfileUser')
-    if request.method == "POST":
-        username = request.POST.get("username")
-        password = request.POST.get("password")
-
-        char=False
-        for char in username:
-            if char=="@":
-                char=True
-        if username[-4:]==".com":
+        email = (request.POST.get('email') or '').strip()
+        current_site = get_current_site(request)
+        for user in User.objects.filter(email__iexact=email, is_active=True):
+            message = render_to_string('user/password_reset_email.txt', {
+                'user': user,
+                'domain': current_site.domain,
+                'protocol': 'https' if request.is_secure() else 'http',
+                'uid': urlsafe_base64_encode(force_bytes(user.pk)),
+                'token': default_token_generator.make_token(user),
+            })
             try:
-                user=User.objects.get(email=username)
-                username=user.username
-            except:
-                messages.warning(request,"Email kayıtlı değil!")
-                return redirect('LoginUser')
+                send_mail('Moviex şifre sıfırlama', message, settings.DEFAULT_FROM_EMAIL, [user.email])
+            except Exception:
+                logger.exception("Şifre sıfırlama e-postası gönderilemedi")
+        # E-posta kayıtlı olsun olmasın aynı mesaj: kayıtlı adresler dışarıdan tespit edilemez
+        messages.success(request, 'Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi. Lütfen e-postanızı kontrol edin.')
+        return redirect('LoginUser')
+    return render(request, 'user/sifreunutma.html')
 
-        user = authenticate(username=username,password=password)
-        if user is not None:
-            login(request, user)
-            messages.success(request, "Hoşgeldiniz, {}".format(request.user.first_name) +" " + (request.user.last_name))
-            return redirect('Abonelik')
+
+def password_reset_confirm(request, uidb64, token):
+    try:
+        uid = force_str(urlsafe_base64_decode(uidb64))
+        user = User.objects.get(pk=uid)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is None or not default_token_generator.check_token(user, token):
+        messages.warning(request, 'Şifre sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yeniden isteyin.')
+        return redirect('sifreunutma')
+
+    if request.method == 'POST':
+        password1 = request.POST.get('password1')
+        password2 = request.POST.get('password2')
+        if password1 != password2:
+            messages.warning(request, 'Şifreler aynı değil!')
+        elif not is_strong_password(password1):
+            messages.warning(request, PASSWORD_RULE_MESSAGE)
         else:
-            messages.warning(request, "Kullanıcı adı veya şifre yanlış !!")
+            user.set_password(password1)
+            user.save()
+            messages.success(request, 'Şifreniz güncellendi. Yeni şifrenizle giriş yapabilirsiniz.')
             return redirect('LoginUser')
-    return render(request, 'user/login.html')
-         
+    return render(request, 'user/sifre_sifirla.html')
 
-def RegisterUser(request):
-    if request.user.is_authenticated:
-        return redirect('ProfileUser')
-    cocukprofilfoto = ProfilFoto.objects.get(id=19)
-    mainprofilfoto = ProfilFoto.objects.get(id=18)
-    if request.method == "POST":
-        name = request.POST.get("name")
-        surname = request.POST.get("surname")
-        username = request.POST.get("username")
-        email = request.POST.get("email")
-        tel = request.POST.get("tel")
-        password1 = request.POST.get("password1")
-        password2 = request.POST.get("password2")
-        birthdate = request.POST.get("birthdate")
-
-        if password1 == password2:
-            charup = False
-            charnum = False
-
-            for char in password1:
-                if char.isupper():
-                    charup = True
-                if char.isnumeric():
-                    charnum = True
-
-            if charup and charnum and len(password1) >= 6:
-                if not User.objects.filter(username=username).exists():
-                    if not User.objects.filter(email=email).exists():
-                        if not UserInfo.objects.filter(tel=tel).exists():
-                            user = User.objects.create_user(
-                                username=username,
-                                password=password1,
-                                first_name=name,
-                                last_name=surname,
-                                email=email
-                            )
-                            user.is_active = False
-                            user.save()
-
-                            userinfo = UserInfo(
-                                user=user,
-                                tel=tel,
-                                dogum_tarihi=birthdate,
-                                password=password1
-                            )
-                            userinfo.save()
-                            profil = Profil(user=user, name = username, image = mainprofilfoto.image)
-                            profil.save()
-                            cocukprofil = Profil(user=user, name = "Çocuk", image=cocukprofilfoto.image)
-                            cocukprofil.save()
-                            # E-posta aktivasyonu için e-posta gönderme
-                            send_activation_email(request, user)
-
-                            messages.success(request, 'Kayıt işlemi başarıyla tamamlandı. E-postanızı kontrol ederek hesabınızı aktifleştirin.')
-                            return redirect("LoginUser")
-
-                        else:
-                            messages.warning(request, "Bu telefon numarası kullanılıyor!")
-                            # return redirect('RegisterUser')
-                            hata = "tel"
-
-                    else:
-                        messages.warning(request, "Bu e-mail kullanılıyor!")
-                        # return redirect('RegisterUser')
-                        hata = "email"
-
-                else:
-                    messages.warning(request, "Bu kullanıcı adı kullanılıyor!")
-                    # return redirect('RegisterUser')
-                    hata = "username"
-
-            else:
-                messages.warning(request, "Şifreniz en az 6 karakterden oluşmalıdır ve içermesi gereken koşulları sağlamalıdır!")
-                # return redirect('RegisterUser')
-                hata = "password"
-
-        else:
-            messages.warning(request, "Şifreler aynı değil!")
-            # return redirect('RegisterUser')
-            hata = "password"
-
-        context = {}
-        if hata == "email":
-            context.update({
-                "name": name,
-                "surname": surname,
-                "username": username,
-                "tel": tel,
-                "birthdate": birthdate,
-                "hata": hata,
-            })
-        elif hata == "username":
-            context.update({
-                "name": name,
-                "surname": surname,
-                "email": email,
-                "tel": tel,
-                "birthdate": birthdate,
-                "hata": hata,
-            })
-        elif hata == "password":
-            context.update({
-                "name": name,
-                "surname": surname,
-                "username": username,
-                "email": email,
-                "tel": tel,
-                "birthdate": birthdate,
-                "hata": hata,
-            })
-        return render(request, 'user/register.html', context)
-    context = {}
-    return render(request, 'user/register.html', context)
-
-
-
-def LogoutUser(request):
-    logout(request)
-    return redirect("indexPage")
 
 def activate_account(request, uidb64, token):
     try:
-        uid = force_bytes(urlsafe_base64_decode(uidb64))
+        uid = force_str(urlsafe_base64_decode(uidb64))
         user = User.objects.get(pk=uid)
     except (TypeError, ValueError, OverflowError, User.DoesNotExist):
         user = None
@@ -209,364 +120,468 @@ def activate_account(request, uidb64, token):
         user.is_active = True
         user.save()
         messages.success(request, 'Hesabınız başarıyla aktifleştirildi. Giriş yapabilirsiniz.')
-        return redirect('LoginUser')
     else:
-        messages.error(request, 'Geçersiz aktivasyon bağlantısı.')
-        return redirect('activation_failure')
+        messages.warning(request, 'Aktivasyon bağlantısı geçersiz veya süresi dolmuş.')
+    return redirect('LoginUser')
 
+
+# ---------------------------------------------------------------------------
+# Giriş / kayıt
+# ---------------------------------------------------------------------------
+
+def LoginUser(request):
+    if request.user.is_authenticated:
+        return redirect('ProfileUser')
+    if request.method == "POST":
+        username = (request.POST.get("username") or '').strip()
+        password = request.POST.get("password") or ''
+
+        # Kullanıcı adı yerine e-posta girildiyse (ör. .com.tr, .net dahil) kullanıcı adını bul
+        if "@" in username:
+            account = User.objects.filter(email__iexact=username).first()
+            if account is None:
+                messages.warning(request, "Kullanıcı adı veya şifre yanlış !!")
+                return redirect('LoginUser')
+            username = account.username
+
+        account = User.objects.filter(username=username).first()
+        if account is not None and not account.is_active and account.check_password(password):
+            messages.warning(request, "Hesabınız henüz aktif değil. E-postanıza gelen aktivasyon bağlantısına tıklayın.")
+            return redirect('LoginUser')
+
+        user = authenticate(request, username=username, password=password)
+        if user is not None:
+            login(request, user)
+            messages.success(request, "Hoşgeldiniz, {} {}".format(user.first_name, user.last_name))
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if next_url and url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+                return redirect(next_url)
+            if get_userinfo(user).has_active_package() or user.is_staff:
+                return redirect('ProfileUser')
+            return redirect('Abonelik')
+        messages.warning(request, "Kullanıcı adı veya şifre yanlış !!")
+        return redirect('LoginUser')
+    return render(request, 'user/login.html')
+
+
+def RegisterUser(request):
+    if request.user.is_authenticated:
+        return redirect('ProfileUser')
+    if request.method != "POST":
+        return render(request, 'user/register.html', {})
+
+    name = request.POST.get("name", "").strip()
+    surname = request.POST.get("surname", "").strip()
+    username = request.POST.get("username", "").strip()
+    email = request.POST.get("email", "").strip()
+    tel = request.POST.get("tel", "").strip()
+    password1 = request.POST.get("password1")
+    password2 = request.POST.get("password2")
+    birthdate = request.POST.get("birthdate") or None
+
+    hata = None
+    if not (name and username and email and tel):
+        messages.warning(request, "Lütfen tüm zorunlu alanları doldurun.")
+        hata = "password"
+    elif password1 != password2:
+        messages.warning(request, "Şifreler aynı değil!")
+        hata = "password"
+    elif not is_strong_password(password1):
+        messages.warning(request, PASSWORD_RULE_MESSAGE)
+        hata = "password"
+    elif User.objects.filter(username=username).exists():
+        messages.warning(request, "Bu kullanıcı adı kullanılıyor!")
+        hata = "username"
+    elif User.objects.filter(email__iexact=email).exists():
+        messages.warning(request, "Bu e-mail kullanılıyor!")
+        hata = "email"
+    elif UserInfo.objects.filter(tel=tel).exists():
+        messages.warning(request, "Bu telefon numarası kullanılıyor!")
+        hata = "tel"
+
+    if hata is None:
+        with transaction.atomic():
+            user = User.objects.create_user(
+                username=username,
+                password=password1,  # Django şifreyi hash'leyerek saklar
+                first_name=name,
+                last_name=surname,
+                email=email,
+                is_active=False,
+            )
+            UserInfo.objects.create(user=user, tel=tel, dogum_tarihi=birthdate)
+            Profil.objects.create(user=user, name=username, image=_default_profile_image(18))
+            Profil.objects.create(user=user, name="Çocuk", image=_default_profile_image(19), spectator='7+')
+        try:
+            send_activation_email(request, user)
+            messages.success(request, 'Kayıt işlemi başarıyla tamamlandı. E-postanızı kontrol ederek hesabınızı aktifleştirin.')
+        except Exception:
+            logger.exception("Aktivasyon e-postası gönderilemedi")
+            messages.warning(request, 'Kaydınız oluşturuldu ancak aktivasyon e-postası gönderilemedi. Lütfen daha sonra tekrar deneyin.')
+        return redirect("LoginUser")
+
+    # Hatalı alan dışındaki bilgileri formda geri doldur
+    context = {"name": name, "surname": surname, "username": username, "email": email,
+               "tel": tel, "birthdate": birthdate, "hata": hata}
+    context.pop(hata, None)
+    return render(request, 'user/register.html', context)
+
+
+def LogoutUser(request):
+    logout(request)
+    return redirect("indexPage")
+
+
+# ---------------------------------------------------------------------------
+# Profiller ve hesap
+# ---------------------------------------------------------------------------
 
 @login_required(login_url="/LoginUser/")
 def ProfileUser(request):
     profils = Profil.objects.filter(user=request.user)
     profilfoto = ProfilFoto.objects.all()
-    if len(profils) <= 4:
-            if request.method == 'POST' and request.POST.get("submit") == "profile-add":
-                name=request.POST.get('profilname')
-                image_id = request.POST.get("profoto")
-                if image_id is None:
-                    image_id = 18
-                image = ProfilFoto.objects.get(id=image_id)
-                profil = Profil(user=request.user,name=name,image=image.image)
-                if Profil.objects.filter(user=request.user, name=name).exists():
-                    messages.warning(request,"Aynı isimde zaten bir profil var.")  
-                    return redirect('ProfileUser')  
-                else:
-                    profil.save()
-                    return redirect('ProfileUser')
-    elif len(profils) > 4:
-        profils.last().delete()
+
+    if request.method == 'POST' and request.POST.get("submit") == "profile-add":
+        name = (request.POST.get('profilname') or '').strip()
+        foto = ProfilFoto.objects.filter(id=request.POST.get("profoto")).first() if request.POST.get("profoto") else None
+        if profils.count() >= MAX_PROFILES:
+            messages.warning(request, f"En fazla {MAX_PROFILES} profil oluşturabilirsiniz.")
+        elif not name:
+            messages.warning(request, "Profil adı boş bırakılamaz.")
+        elif profils.filter(name=name).exists():
+            messages.warning(request, "Aynı isimde zaten bir profil var.")
+        else:
+            Profil.objects.create(user=request.user, name=name,
+                                  image=foto.image if foto else _default_profile_image(18))
         return redirect('ProfileUser')
-    
+
     if request.method == 'POST' and request.POST.get('submit') == "profile-edit":
-            name = request.POST.get('newname')
-            profilid = request.POST.get('profilid')
-            profil = profils.get(id=profilid)
-            image_id = request.POST.get("newimage")
-            if image_id is None:
-                profil.image = profil.image
-            else:
-                image = ProfilFoto.objects.get(id=image_id)
-                profil.image = image.image
-                profil.save()
-            if Profil.objects.filter(user=request.user, name=name).exists():
-                return redirect('ProfileUser')  
+        profil = get_object_or_404(profils, id=request.POST.get('profilid'))
+        name = (request.POST.get('newname') or '').strip()
+        image_id = request.POST.get("newimage")
+        if image_id:
+            foto = ProfilFoto.objects.filter(id=image_id).first()
+            if foto:
+                profil.image = foto.image
+        if name and name != profil.name:
+            if profils.filter(name=name).exclude(id=profil.id).exists():
+                messages.warning(request, "Aynı isimde zaten bir profil var.")
             else:
                 profil.name = name
-                profil.save()
-                return redirect('ProfileUser')  
-    context={
-        'profils':profils,
-        'profilfoto':profilfoto,
+        profil.save()
+        return redirect('ProfileUser')
+
+    context = {
+        'profils': profils,
+        'profilfoto': profilfoto,
     }
     return render(request, 'user/profile.html', context)
 
+
 @login_required(login_url="/LoginUser/")
-def ProfileEdit(request,pid):
-    profil=Profil.objects.get(id=pid)
+def ProfileEdit(request, pid):
+    profil = get_own_profil(request, pid)
     profils = Profil.objects.filter(user=request.user)
     profilfoto = ProfilFoto.objects.all()
-    
-    if request.method=="POST":
-        if request.POST.get("submit") == ("profileSave"):
-            name = request.POST.get('name')
-            spectator=request.POST.get("spectator")
-            language=request.POST.get("language")
-            image_id = request.POST.get("newimage")
-            if image_id is None:
-                profil.image = profil.image
+
+    if request.method == "POST" and request.POST.get("submit") == "profileSave":
+        name = (request.POST.get('name') or '').strip()
+        spectator = request.POST.get("spectator")
+        language = request.POST.get("language")
+        image_id = request.POST.get("newimage")
+        if image_id:
+            foto = ProfilFoto.objects.filter(id=image_id).first()
+            if foto:
+                profil.image = foto.image
+        if spectator in dict(SPECTATOR):
+            profil.spectator = spectator
+        if language in dict(LANGUAGE):
+            profil.language = language
+        if name:
+            if profils.filter(name=name).exclude(id=profil.id).exists():
+                messages.warning(request, "Aynı isimde zaten bir profil var.")
             else:
-                image = ProfilFoto.objects.get(id=image_id)
-                profil.image = image.image
-            profil.spectator=spectator
-            profil.language=language
-            profil.name=name
-            profil.save()
-            
-    context={
-        "profil":profil,
-        'profilfoto':profilfoto,
-        'categorys':Category.objects.all(),
-        'profils':profils,
+                profil.name = name
+        profil.save()
+
+    context = {
+        "profil": profil,
+        'profilfoto': profilfoto,
+        'categorys': Category.objects.all(),
+        'profils': profils,
     }
-    return render(request,'user/profile_edit.html',context)
+    return render(request, 'user/profile_edit.html', context)
+
 
 @login_required(login_url="/LoginUser/")
-def ProfileDel(request,pid):
-    profil = Profil.objects.get(id=pid)
-    profil.delete()
+@require_POST
+def ProfileDel(request, pid):
+    profil = get_own_profil(request, pid)
+    if Profil.objects.filter(user=request.user).count() <= 1:
+        messages.warning(request, "Son profilinizi silemezsiniz.")
+    else:
+        profil.delete()
     return redirect('ProfileUser')
 
+
 @login_required(login_url="/LoginUser/")
-def Account(request,pid):
-    profil=Profil.objects.get(id=pid)
-    userinfo=UserInfo.objects.get(user=request.user)
-    user = User.objects.get(username=request.user)
-    
-    submit = request.POST.get("save")
-    if submit =="accountSave":
-        if request.method == "POST":
-            if userinfo.password==request.POST.get("password1"):
-                username=request.POST.get("username-edit")
-                email=request.POST.get("email-edit")
-                tel=request.POST.get("tel-edit")
-                dogum_tarihi=request.POST.get("dogum_tarihi")
-                userinfo.user.username=username
-                userinfo.user.email=email
-                userinfo.tel=tel
-                userinfo.dogum_tarihi=dogum_tarihi
-                userinfo.user.save()
-                userinfo.save()
-                return redirect("/Account/"+pid)
-            else:
-                print("hataaaaaa")
-            
-                
-    
-    
-    if request.POST.get('submit') == "edit-password":
-        if request.method=="POST":
-            oldpassword = request.POST.get('old-password')
-            newpassword = request.POST.get('new-password')
-            newpassword2 = request.POST.get('new-password1')
-            
-            if newpassword == newpassword2:
-                charup = False
-                charnum = False
+def Account(request, pid):
+    profil = get_own_profil(request, pid)
+    userinfo = get_userinfo(request.user)
+    user = request.user
 
-                for char in newpassword:
-                    if char.isupper():
-                        charup = True
-                    if char.isnumeric():
-                        charnum = True
-
-                if charup and charnum and len(newpassword) >= 6:
-                    user.check_password(oldpassword)
-                    if newpassword != " ":
-                        user.set_password(newpassword)
-                        user.save()
-                        userinfo.password = newpassword
-                        userinfo.save()
-                        logout(request)
-                        return redirect('LoginUser')
-                    else:
-                        messages.error(request,'Yeni Şifre kısmı boş bırakılamaz')
-                else:
-                    messages.error(request,'Yeni Şifre en az bir büyük harf içermelidir.')
-                    messages.error(request,'Yeni Şifre en az bir sayı içermelidir.')
-                    messages.error(request,'Yeni Şifre en az 6 karakter uzunluğunda olmalıdır.')
-            else:
-                messages.error(request,'Şifreler uyumsuz!!')
-
-        return redirect('/Account/' + pid)
-    
-    if request.POST.get('Abonelikİptal') == "AbonelikİptalButon":
-        if request.method == "POST":
-            Abonelikİptal = request.POST.get('AbonelikİptalInput')
-            userinfo.package = Abonelikİptal
+    if request.method == "POST" and request.POST.get("save") == "accountSave":
+        if not user.check_password(request.POST.get("password1") or ''):
+            messages.error(request, "Mevcut şifreniz hatalı.")
+            return redirect('Account', pid=pid)
+        username = (request.POST.get("username-edit") or '').strip()
+        email = (request.POST.get("email-edit") or '').strip()
+        tel = (request.POST.get("tel-edit") or '').strip()
+        dogum_tarihi = request.POST.get("dogum_tarihi") or None
+        if not username or not email:
+            messages.error(request, "Kullanıcı adı ve e-posta boş bırakılamaz.")
+        elif User.objects.filter(username=username).exclude(id=user.id).exists():
+            messages.error(request, "Bu kullanıcı adı kullanılıyor.")
+        elif User.objects.filter(email__iexact=email).exclude(id=user.id).exists():
+            messages.error(request, "Bu e-posta kullanılıyor.")
+        elif tel and UserInfo.objects.filter(tel=tel).exclude(id=userinfo.id).exists():
+            messages.error(request, "Bu telefon numarası kullanılıyor.")
+        else:
+            user.username = username
+            user.email = email
+            user.save()
+            userinfo.tel = tel
+            userinfo.dogum_tarihi = dogum_tarihi
             userinfo.save()
-            logout(request)
-            return redirect('indexPage')
+            messages.success(request, "Hesap bilgileriniz güncellendi.")
+        return redirect('Account', pid=pid)
 
-    context ={
-        "title":"Hesap Ayarları",
-        "userinfo":userinfo,
-        "profil":profil,
-        'categorys':Category.objects.all(),
-        'user':user,
+    if request.method == "POST" and request.POST.get('submit') == "edit-password":
+        oldpassword = request.POST.get('old-password') or ''
+        newpassword = request.POST.get('new-password') or ''
+        newpassword2 = request.POST.get('new-password1') or ''
+        if not user.check_password(oldpassword):
+            messages.error(request, 'Mevcut şifreniz hatalı.')
+        elif newpassword != newpassword2:
+            messages.error(request, 'Şifreler uyumsuz!!')
+        elif not is_strong_password(newpassword):
+            messages.error(request, PASSWORD_RULE_MESSAGE)
+        else:
+            user.set_password(newpassword)
+            user.save()
+            logout(request)
+            messages.success(request, 'Şifreniz değiştirildi. Lütfen yeni şifrenizle giriş yapın.')
+            return redirect('LoginUser')
+        return redirect('Account', pid=pid)
+
+    if request.method == "POST" and request.POST.get('Abonelikİptal') == "AbonelikİptalButon":
+        userinfo.package = None
+        userinfo.end_package = None
+        userinfo.save()
+        logout(request)
+        return redirect('indexPage')
+
+    context = {
+        "title": "Hesap Ayarları",
+        "userinfo": userinfo,
+        "profil": profil,
+        'categorys': Category.objects.all(),
+        'user': user,
     }
-    return render(request, 'user/account.html',context)
+    return render(request, 'user/account.html', context)
+
 
 @login_required(login_url="/LoginUser/")
-def UserDelete(request,id):
-    user = User.objects.get(id=id)
+@require_POST
+def UserDelete(request, id):
+    """Kullanıcı yalnızca KENDİ hesabını, şifresini doğrulayarak silebilir."""
+    if str(request.user.id) != str(id) or not request.user.check_password(request.POST.get('password') or ''):
+        messages.error(request, "Hesap silinemedi.")
+        return redirect('ProfileUser')
+    user = request.user
+    logout(request)
     user.delete()
-    return redirect('/')
+    return redirect('indexPage')
+
 
 # LİSTEYE EKLEME
 @login_required(login_url="/LoginUser/")
-def AddList(request,pid):
-    profil = Profil.objects.get(id=pid)
-    mylist = Mylist.objects.filter(profil=profil)
-    subcategory = Subcategory.objects.all()
-    seriesvideo = SeriesVideo.objects.all()
-    moviesvideo = MoviesVideo.objects.all()
+def AddList(request, pid):
+    profil = get_own_profil(request, pid)
     context = {
-        "profil":profil,
-        'categorys':Category.objects.all(),
-        'mylist':mylist,
-        'subcategory':subcategory,
-        "seriesvideo":seriesvideo,
-        "moviesvideo":moviesvideo,
+        "profil": profil,
+        'categorys': Category.objects.all(),
+        'mylist': Mylist.objects.filter(profil=profil),
+        'subcategory': Subcategory.objects.all(),
+        "seriesvideo": SeriesVideo.objects.all(),
+        "moviesvideo": MoviesVideo.objects.all(),
     }
-    return render(request, 'user/listeme_ekle.html' , context)
+    return render(request, 'user/listeme_ekle.html', context)
+
 
 @login_required(login_url="/LoginUser/")
-def ListDel(request,pid):
-    mylist= Mylist.objects.get(id=pid)
+def ListDel(request, pid):
+    # pid burada Listem kaydının id'sidir; yalnızca kullanıcının kendi profillerindeki kayıt silinebilir
+    mylist = get_object_or_404(Mylist, id=pid, profil__user=request.user)
+    profil_id = mylist.profil.id
     mylist.delete()
-    return redirect('AddList',pid=mylist.profil.id)
+    return redirect('AddList', pid=profil_id)
 
 
+# ---------------------------------------------------------------------------
+# Abonelik ve ödeme (iyzico)
+# ---------------------------------------------------------------------------
+
+def _iyzico_options():
+    return {
+        'api_key': settings.IYZICO_API_KEY,
+        'secret_key': settings.IYZICO_SECRET_KEY,
+        'base_url': settings.IYZICO_BASE_URL,
+    }
+
+
+def _client_ip(request):
+    forwarded = request.META.get('HTTP_X_FORWARDED_FOR')
+    return forwarded.split(',')[0].strip() if forwarded else request.META.get('REMOTE_ADDR', '127.0.0.1')
+
+
+@login_required(login_url="/LoginUser/")
 def Abonelik(request):
-    Userinfo = UserInfo.objects.get(user = request.user)
-    if Userinfo.package == "" or Userinfo.package == None:
-        if request.method == "POST":
-            if request.POST.get('aylik') == "aylikbuton":
-                aylik = request.POST.get('aylikid')
-                start_package = datetime.datetime.now().strftime("%d-%m-%Y")
-                Userinfo.end_package = (datetime.datetime.strptime(start_package, "%d-%m-%Y") + datetime.timedelta(days=30)).strftime("%d-%m-%Y")
-                Userinfo.package = aylik
-                Userinfo.save()
-                return redirect('payment')
-            if request.POST.get('yillik') == "yillikbuton":
-                yillik = request.POST.get('yillikid')
-                start_package = datetime.datetime.now().strftime("%d-%m-%Y")
-                Userinfo.end_package = (datetime.datetime.strptime(start_package, "%d-%m-%Y") + datetime.timedelta(days=360)).strftime("%d-%m-%Y")
-                Userinfo.package = yillik
-                Userinfo.save()
-                return redirect('payment')
-    else:
+    userinfo = get_userinfo(request.user)
+    if userinfo.has_active_package():
         return redirect('ProfileUser')
-    
+
+    if request.method == "POST":
+        if request.POST.get('aylik') == "aylikbuton":
+            request.session['selected_plan'] = 'aylik'
+            return redirect('payment')
+        if request.POST.get('yillik') == "yillikbuton":
+            request.session['selected_plan'] = 'yillik'
+            return redirect('payment')
+    # Paket, ödeme başarıyla tamamlanana kadar KULLANICIYA TANIMLANMAZ
     return render(request, 'abonelik.html')
 
-api_key = '***REMOVED***'
-secret_key = '***REMOVED***'
-base_url = 'sandbox-api.iyzipay.com'
 
-options = {
-    'api_key': api_key,
-    'secret_key': secret_key,
-    'base_url': base_url
-}
-sozlukToken = list()
-
-
-
-
+@login_required(login_url="/LoginUser/")
 def payment(request):
-    context = dict()
+    plan_key = request.session.get('selected_plan')
+    plan = PLANS.get(plan_key)
+    if plan is None:
+        messages.warning(request, "Lütfen önce bir paket seçin.")
+        return redirect('Abonelik')
+    if not (settings.IYZICO_API_KEY and settings.IYZICO_SECRET_KEY):
+        messages.error(request, "Ödeme sistemi yapılandırılmamış (IYZICO_API_KEY / IYZICO_SECRET_KEY).")
+        return redirect('Abonelik')
 
-    buyer={
-        'id': 'BY789',
-        'name': 'John',
-        'surname': 'Doe',
-        'gsmNumber': '+905350000000',
-        'email': 'email@email.com',
-        'identityNumber': '74300864791',
-        'lastLoginDate': '2015-10-05 12:43:35',
-        'registrationDate': '2013-04-21 15:12:09',
-        'registrationAddress': 'Nidakule Göztepe, Merdivenköy Mah. Bora Sok. No:1',
-        'ip': '85.34.78.112',
+    user = request.user
+    userinfo = get_userinfo(user)
+    price = str(plan['price'])
+    now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    address = {
+        'contactName': f"{user.first_name} {user.last_name}".strip() or user.username,
         'city': 'Istanbul',
         'country': 'Turkey',
-        'zipCode': '34732'
+        'address': 'Dijital abonelik - adres gerekmez',
     }
-
-    address={
-        'contactName': 'Jane Doe',
-        'city': 'Istanbul',
-        'country': 'Turkey',
-        'address': 'Nidakule Göztepe, Merdivenköy Mah. Bora Sok. No:1',
-        'zipCode': '34732'
-    }
-
-    basket_items=[
-        {
-            'id': 'BI101',
-            'name': 'Binocular',
-            'category1': 'Collectibles',
-            'category2': 'Accessories',
-            'itemType': 'PHYSICAL',
-            'price': '0.3'
-        },
-        {
-            'id': 'BI102',
-            'name': 'Game code',
-            'category1': 'Game',
-            'category2': 'Online Game Items',
-            'itemType': 'VIRTUAL',
-            'price': '0.5'
-        },
-        {
-            'id': 'BI103',
-            'name': 'Usb',
-            'category1': 'Electronics',
-            'category2': 'Usb / Cable',
-            'itemType': 'PHYSICAL',
-            'price': '0.2'
-        }
-    ]
-
-    request_data={
-        'locale': 'tr',
-        'conversationId': '123456789',
-        'price': '1',
-        'paidPrice': '49.99',
-        'currency': 'TRY',
-        'basketId': 'B67832',
-        'paymentGroup': 'PRODUCT',
-        "callbackUrl": "http://localhost:8000/result/",
-        "enabledInstallments": ['2', '3', '6', '9'],
-        'buyer': buyer,
-        'shippingAddress': address,
-        'billingAddress': address,
-        'basketItems': basket_items,
-        # 'debitCardAllowed': True
-    }
-
-    checkout_form_initialize = iyzipay.CheckoutFormInitialize().create(request_data, options)
-    page = checkout_form_initialize
-    header = {'Content-Type': 'application/json'}
-    content = checkout_form_initialize.read().decode('utf-8')
-    json_content = json.loads(content)
-    sozlukToken.append(json_content["token"])
-    return HttpResponse(json_content["checkoutFormContent"])
-
-
-@require_http_methods(['POST'])
-@csrf_exempt
-def result(request):
-    context = dict()
-
-    url = request.META.get('index')
-
     request_data = {
         'locale': 'tr',
-        'conversationId': '123456789',
-        'token': sozlukToken[0]
+        'conversationId': uuid.uuid4().hex,
+        'price': price,
+        'paidPrice': price,
+        'currency': 'TRY',
+        'basketId': f"SUB-{user.id}-{plan_key}",
+        'paymentGroup': 'SUBSCRIPTION',
+        'callbackUrl': request.build_absolute_uri(reverse('result')),
+        'enabledInstallments': ['1', '2', '3', '6', '9', '12'],
+        'buyer': {
+            'id': str(user.id),
+            'name': user.first_name or user.username,
+            'surname': user.last_name or '-',
+            'gsmNumber': ('+90' + userinfo.tel.lstrip('0')) if userinfo.tel else '',
+            'email': user.email,
+            # TC kimlik no toplanmıyor; iyzico zorunlu tuttuğu için sabit değer gönderilir
+            'identityNumber': '11111111111',
+            'lastLoginDate': (user.last_login or user.date_joined).strftime('%Y-%m-%d %H:%M:%S'),
+            'registrationDate': user.date_joined.strftime('%Y-%m-%d %H:%M:%S'),
+            'registrationAddress': address['address'],
+            'ip': _client_ip(request),
+            'city': address['city'],
+            'country': address['country'],
+        },
+        'billingAddress': address,
+        'basketItems': [{
+            'id': plan_key,
+            'name': f"Moviex {plan['name']}",
+            'category1': 'Abonelik',
+            'itemType': 'VIRTUAL',
+            'price': price,
+        }],
     }
-    checkout_form_result = iyzipay.CheckoutForm().retrieve(request_data, options)
-    result = checkout_form_result.read().decode('utf-8')
-    sonuc = json.loads(result, object_pairs_hook=list)
-    if sonuc[0][1] == 'success':
-        context['success'] = 'Başarılı İŞLEMLER'
-        return HttpResponseRedirect(reverse('success'), context)
 
-    elif sonuc[0][1] == 'failure':
-        context['failure'] = 'Başarısız'
-        return HttpResponseRedirect(reverse('failure'), context)
+    try:
+        response = iyzipay.CheckoutFormInitialize().create(request_data, _iyzico_options())
+        data = json.loads(response.read().decode('utf-8'))
+    except Exception:
+        logger.exception("iyzico ödeme formu başlatılamadı")
+        messages.error(request, "Ödeme sayfası açılamadı, lütfen tekrar deneyin.")
+        return redirect('Abonelik')
 
-    return HttpResponse(url)
+    if data.get('status') != 'success' or not data.get('token'):
+        logger.warning("iyzico hata: %s", data.get('errorMessage'))
+        messages.error(request, "Ödeme sayfası açılamadı: {}".format(data.get('errorMessage', 'bilinmeyen hata')))
+        return redirect('Abonelik')
 
+    PaymentAttempt.objects.create(user=user, token=data['token'], plan=plan_key, amount=plan['price'])
+    return HttpResponse(data['checkoutFormContent'])
+
+
+@csrf_exempt  # iyzico bu adrese kendi sunucusundan POST eder
+@require_POST
+def result(request):
+    token = request.POST.get('token')
+    attempt = PaymentAttempt.objects.filter(token=token, status='pending').select_related('user').first()
+    if attempt is None:
+        return redirect('failure')
+
+    try:
+        response = iyzipay.CheckoutForm().retrieve(
+            {'locale': 'tr', 'conversationId': uuid.uuid4().hex, 'token': token}, _iyzico_options())
+        data = json.loads(response.read().decode('utf-8'))
+    except Exception:
+        logger.exception("iyzico ödeme sonucu alınamadı")
+        return redirect('failure')
+
+    paid = (
+        data.get('status') == 'success'
+        and data.get('paymentStatus') == 'SUCCESS'
+        and Decimal(str(data.get('paidPrice', '0'))) >= attempt.amount
+    )
+    if not paid:
+        attempt.status = 'failure'
+        attempt.save()
+        return redirect('failure')
+
+    with transaction.atomic():
+        attempt.status = 'success'
+        attempt.save()
+        plan = PLANS[attempt.plan]
+        userinfo = get_userinfo(attempt.user)
+        start = max(datetime.date.today(), userinfo.end_package or datetime.date.today())
+        userinfo.package = plan['name']
+        userinfo.end_package = start + datetime.timedelta(days=plan['days'])
+        userinfo.save()
+    return redirect('success')
 
 
 def success(request):
-    context = dict()
-    context['success'] = 'İşlem Başarılı'
     return render(request, 'ok.html')
 
 
 def fail(request):
-    context = dict()
-    context['fail'] = 'İşlem Başarısız'
-
-    return render(request, 'fail.html', context)
+    return render(request, 'fail.html', {'fail': 'İşlem Başarısız'})
 
 
-def trt1_canli_yayin(request,cid):
-    canli = CanlıVideo.objects.get(id=cid)
-    context={
-        'canli':canli,
-    }
-    return render(request, 'canli_yayin.html',context)
+@subscription_required
+def trt1_canli_yayin(request, cid):
+    canli = get_object_or_404(CanlıVideo, id=cid)
+    return render(request, 'canli_yayin.html', {'canli': canli})
