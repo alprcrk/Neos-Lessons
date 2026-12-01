@@ -1,0 +1,25 @@
+# Render Blueprint: Moviex canlı demosu (https://render.com)
+# Render panelinde New > Blueprint ile bu repo seçildiğinde servis otomatik kurulur.
+services:
+  - type: web
+    name: moviex
+    runtime: python
+    plan: free
+    rootDir: videoproject
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate --noinput &&
+      python manage.py loaddata demo_data.json &&
+      python manage.py setup_demo
+    startCommand: gunicorn videoproject.wsgi:application --workers 2 --timeout 60
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: MOVIEX_DEMO_MODE
+        value: "1"

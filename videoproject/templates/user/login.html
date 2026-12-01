@@ -122,17 +122,25 @@
             <div class="col col-md-6 col-lg-5 d-flex justify-content-center align-self-center py-3 h-100">
                 <div class="col-10 align-self-center login-table p-3">
                     <h4 class="fw-semibold">OTURUM AÇ</h4>
+                    {% if demo_mode %}
+                    <div class="alert alert-info py-2 mt-3 mb-0" style="font-size: 14px;">
+                        <strong>Canlı demo:</strong> demo@moviex.com / Demo1234<br>
+                        Yeni hesap da açabilirsiniz; ödeme simüle edilir, gerçek ücret alınmaz.
+                    </div>
+                    {% endif %}
                     <form method="POST">
                         {% csrf_token %}
                         <div class="form-floating login-form">
                             <input class="form-control mt-4" type="text" name="username" id="input_e-mail_tel"
-                                placeholder="eposta ve telefon numarası" style="height: 50px;">
-                            <label for="input_e-mail_tel" class="text-dark">E-posta veya telefon numaranız
+                                placeholder="e-posta veya kullanıcı adı" style="height: 50px;"
+                                {% if demo_mode %}value="demo@moviex.com"{% endif %} autocomplete="username">
+                            <label for="input_e-mail_tel" class="text-dark">E-posta veya kullanıcı adınız
                             </label>
                         </div>
                         <div class="form-floating" style="position: relative;">
                             <input class="form-control mt-3 password" type="password" name="password"
-                                placeholder="parola" id="parola" style="height: 50px;">
+                                placeholder="parola" id="parola" style="height: 50px;"
+                                {% if demo_mode %}value="Demo1234"{% endif %} autocomplete="current-password">
                             <label for="parola" class="text-dark">Parola </label>
                             <i class="bi bi-eye text-dark fs-4"
                                 style="position: absolute; top: 20%; right: 5px; cursor: pointer; display: none;"

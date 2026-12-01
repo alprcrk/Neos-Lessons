@@ -161,7 +161,7 @@ def LoginUser(request):
             return redirect('Abonelik')
         messages.warning(request, "Kullanıcı adı veya şifre yanlış !!")
         return redirect('LoginUser')
-    return render(request, 'user/login.html')
+    return render(request, 'user/login.html', {'demo_mode': settings.DEMO_MODE})
 
 
 def RegisterUser(request):
@@ -207,11 +207,15 @@ def RegisterUser(request):
                 first_name=name,
                 last_name=surname,
                 email=email,
-                is_active=False,
+                # Canlı demoda e-posta gönderilemediği için hesap doğrudan aktif olur
+                is_active=settings.DEMO_MODE,
             )
             UserInfo.objects.create(user=user, tel=tel, dogum_tarihi=birthdate)
             Profil.objects.create(user=user, name=username, image=_default_profile_image(18))
             Profil.objects.create(user=user, name="Çocuk", image=_default_profile_image(19), spectator='7+')
+        if settings.DEMO_MODE:
+            messages.success(request, 'Kayıt tamamlandı. Demo modunda hesabınız doğrudan aktif, giriş yapabilirsiniz.')
+            return redirect("LoginUser")
         try:
             send_activation_email(request, user)
             messages.success(request, 'Kayıt işlemi başarıyla tamamlandı. E-postanızı kontrol ederek hesabınızı aktifleştirin.')
@@ -445,6 +449,16 @@ def _client_ip(request):
     return forwarded.split(',')[0].strip() if forwarded else request.META.get('REMOTE_ADDR', '127.0.0.1')
 
 
+def _activate_plan(user, plan_key):
+    """Paketi kullanıcıya tanımlar; aktif abonelik varsa süre sonuna eklenir."""
+    plan = PLANS[plan_key]
+    userinfo = get_userinfo(user)
+    start = max(datetime.date.today(), userinfo.end_package or datetime.date.today())
+    userinfo.package = plan['name']
+    userinfo.end_package = start + datetime.timedelta(days=plan['days'])
+    userinfo.save()
+
+
 @login_required(login_url="/LoginUser/")
 def Abonelik(request):
     userinfo = get_userinfo(request.user)
@@ -470,6 +484,12 @@ def payment(request):
         messages.warning(request, "Lütfen önce bir paket seçin.")
         return redirect('Abonelik')
     if not (settings.IYZICO_API_KEY and settings.IYZICO_SECRET_KEY):
+        if settings.DEMO_MODE:
+            # Canlı demo: gerçek ödeme alınmaz, paket simüle edilerek tanımlanır
+            _activate_plan(request.user, plan_key)
+            request.session.pop('selected_plan', None)
+            messages.info(request, "Demo modu: ödeme simüle edildi, aboneliğiniz aktif.")
+            return redirect('success')
         messages.error(request, "Ödeme sistemi yapılandırılmamış (IYZICO_API_KEY / IYZICO_SECRET_KEY).")
         return redirect('Abonelik')
 
@@ -564,12 +584,7 @@ def result(request):
     with transaction.atomic():
         attempt.status = 'success'
         attempt.save()
-        plan = PLANS[attempt.plan]
-        userinfo = get_userinfo(attempt.user)
-        start = max(datetime.date.today(), userinfo.end_package or datetime.date.today())
-        userinfo.package = plan['name']
-        userinfo.end_package = start + datetime.timedelta(days=plan['days'])
-        userinfo.save()
+        _activate_plan(attempt.user, attempt.plan)
     return redirect('success')
 
 

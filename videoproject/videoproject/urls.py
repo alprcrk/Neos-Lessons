@@ -1,5 +1,6 @@
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, re_path
+from django.views.static import serve
 from django.conf.urls.static import static
 from django.conf import settings
 from appMy.views import *
@@ -51,3 +52,10 @@ urlpatterns = [
     path('canli-yayin/<cid>', trt1_canli_yayin, name='trt1_canli_yayin'),
 
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if not settings.DEBUG:
+    # Canlı demoda film görselleri ve fragmanlar (media/) da Django üzerinden sunulur.
+    # Kullanıcı yüklemesi olmayan küçük bir demo için yeterlidir.
+    urlpatterns += [
+        re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]

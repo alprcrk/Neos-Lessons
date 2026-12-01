@@ -211,3 +211,33 @@ class SecurityTests(TestCase):
             self.client.post(reverse('ProfileUser'), {'submit': 'profile-add', 'profilname': f'P{i}'})
         self.assertEqual(Profil.objects.filter(user=self.alice).count(), 5)
         self.assertTrue(Profil.objects.filter(id=self.alice_profil.id).exists())
+
+
+@override_settings(DEMO_MODE=True, IYZICO_API_KEY='', IYZICO_SECRET_KEY='')
+class DemoModeTests(TestCase):
+    def test_register_is_active_without_email(self):
+        self.client.post(reverse('RegisterUser'), {
+            'name': 'Demo', 'surname': 'Ziyaretci', 'username': 'ziyaretci', 'email': 'z@example.com',
+            'tel': '5559998877', 'password1': 'Guclu123', 'password2': 'Guclu123'})
+        self.assertTrue(User.objects.get(username='ziyaretci').is_active)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_payment_is_simulated(self):
+        user, _ = make_user("odeme")
+        self.client.force_login(user)
+        self.client.post(reverse('Abonelik'), {'aylik': 'aylikbuton'})
+        resp = self.client.get(reverse('payment'))
+        self.assertRedirects(resp, reverse('success'), fetch_redirect_response=False)
+        self.assertTrue(UserInfo.objects.get(user=user).has_active_package())
+
+    def test_login_page_shows_demo_account(self):
+        self.assertContains(self.client.get(reverse('LoginUser')), 'demo@moviex.com')
+
+    def test_setup_demo_command(self):
+        from django.core.management import call_command
+        call_command('setup_demo')
+        call_command('setup_demo')  # tekrar çalıştırılabilir olmalı
+        demo = User.objects.get(username='demo')
+        self.assertTrue(demo.check_password('Demo1234'))
+        self.assertTrue(UserInfo.objects.get(user=demo).has_active_package())
+        self.assertEqual(Profil.objects.filter(user=demo).count(), 2)

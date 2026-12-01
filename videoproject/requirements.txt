@@ -3,3 +3,5 @@ django-embed-video==1.4.10
 iyzipay==1.0.46
 Pillow>=10.0
 requests>=2.31
+gunicorn>=22.0
+whitenoise>=6.6
