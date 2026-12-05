@@ -242,3 +242,38 @@ class DemoModeTests(TestCase):
         self.assertTrue(demo.check_password('Demo1234'))
         self.assertTrue(UserInfo.objects.get(user=demo).has_active_package())
         self.assertEqual(Profil.objects.filter(user=demo).count(), 2)
+
+
+class LoginRateLimitTests(TestCase):
+    def setUp(self):
+        self.user, _ = make_user("zeynep", package_days=30)
+
+    def _login(self, password, ip='10.0.0.1'):
+        return self.client.post(reverse('LoginUser'), {'username': 'zeynep', 'password': password},
+                                REMOTE_ADDR=ip, follow=True)
+
+    def test_locks_after_five_failures_even_with_correct_password(self):
+        for _ in range(5):
+            self._login('yanlis')
+        resp = self._login('Sifre123')
+        self.assertContains(resp, "Çok fazla hatalı giriş denemesi")
+        self.assertNotIn('_auth_user_id', self.client.session)
+        # Başka IP etkilenmez
+        resp = self._login('Sifre123', ip='10.0.0.2')
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_success_resets_counter(self):
+        for _ in range(4):
+            self._login('yanlis')
+        self._login('Sifre123')
+        self.client.logout()
+        for _ in range(4):
+            self._login('yanlis')
+        self._login('Sifre123')
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_password_reset_is_rate_limited(self):
+        for _ in range(5):
+            self.client.post(reverse('sifreunutma'), {'email': 'x@example.com'})
+        resp = self.client.post(reverse('sifreunutma'), {'email': 'x@example.com'}, follow=True)
+        self.assertContains(resp, "Çok fazla istek")

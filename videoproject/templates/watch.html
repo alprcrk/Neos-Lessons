@@ -1,5 +1,4 @@
-{% load embed_video_tags %}<!DOCTYPE html>
-{% load static %}
+{% load embed_video_tags static moviex %}<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,8 +20,16 @@
       {% if prev_ep %}<a class="btn btn-sm btn-ghost" href="{% url 'WatchSeries' profil.id prev_ep.id %}"><i class="fa-solid fa-backward-step"></i><span class="hide-sm">Önceki</span></a>{% endif %}
       {% if next_ep %}<a class="btn btn-sm btn-primary" href="{% url 'WatchSeries' profil.id next_ep.id %}">Sonraki bölüm<i class="fa-solid fa-forward-step"></i></a>{% endif %}
     </div>
-    <div class="watch__player">{% video video.url '100% x 100%' %}</div>
+    <div class="watch__player" id="player" data-resume="{{ resume_at|default:0 }}" data-progress-url="{{ progress_url }}" data-kind="{{ progress_kind }}" data-id="{{ progress_id }}" {% if next_ep %}data-next="{% url 'WatchSeries' profil.id next_ep.id %}"{% endif %}>{% video video.url '100% x 100%' %}</div>
+    <div class="up-next" id="up-next" hidden>
+      <p>Sonraki bölüm <strong id="up-next-count">8</strong> sn içinde başlıyor</p>
+      <div style="display:flex;gap:8px"><a class="btn btn-primary btn-sm" id="up-next-go" href="#">Şimdi izle</a><button class="btn btn-ghost btn-sm" type="button" id="up-next-cancel">İptal</button></div>
+    </div>
+    {% if resume_at %}<div class="resume-note" id="resume-note"><i class="fa-solid fa-clock-rotate-left"></i> Kaldığın yerden devam ediliyor ({{ resume_at|mmss }})</div>{% endif %}
   </div>
+  {% csrf_token %}
+  <script src="https://player.vimeo.com/api/player.js"></script>
+  <script src="{% static 'moviex/player.js' %}" defer></script>
   <script src="{% static 'moviex/app.js' %}" defer></script>
 </body>
 </html>

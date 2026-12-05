@@ -5,6 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_POST
 
@@ -119,11 +120,13 @@ def index(request, pid, slug="all"):
     my_list = [m.item for m in Mylist.objects.filter(profil=profil).select_related('movies', 'series') if m.item]
     my_list = [i for i in my_list if catalog.can_view(profil, i)]
 
+    unfinished = [h for h in continue_items if not h.finished or h.episode]
     context = _base_context(
         profil,
         title="Anasayfa",
         hero=catalog.featured(profil),
-        continue_items=continue_items,
+        continue_items=unfinished,
+        for_you=catalog.for_you(profil, [h.item for h in continue_items], my_list),
         my_list=my_list,
         newest=catalog.newest(profil, 15),
         top_rated=catalog.top_rated(profil),
@@ -357,9 +360,14 @@ def WatchMovie(request, mid, pid):
         blocked = _guard_age(request, profil, movie)
         if blocked:
             return blocked
-        WatchHistory.objects.update_or_create(profil=profil, movie=movie, defaults={})
+        history, _ = WatchHistory.objects.update_or_create(profil=profil, movie=movie, defaults={})
+    else:
+        history = None
     return render(request, 'watch.html', {
         "video": video, 'profil': profil, 'item': movie,
+        'resume_at': history.resume_at if history else 0,
+        'progress_url': reverse('save_progress', args=[profil.id]),
+        'progress_kind': 'film', 'progress_id': video.id,
         'back_url': reverse('ContentDetail', args=[profil.id, movie.id]) if movie else reverse('index', args=[profil.id]),
     })
 
@@ -371,11 +379,21 @@ def WatchSeries(request, mid, pid):
     video = get_object_or_404(SeriesVideo, id=mid)
     series = video.series_set.first()
     prev_ep = next_ep = None
+    resume_at = 0
     if series:
         blocked = _guard_age(request, profil, series)
         if blocked:
             return blocked
-        WatchHistory.objects.update_or_create(profil=profil, series=series, defaults={'episode': video})
+        history = WatchHistory.objects.filter(profil=profil, series=series).first()
+        if history is None:
+            history = WatchHistory.objects.create(profil=profil, series=series, episode=video)
+        elif history.episode_id != video.id:
+            # Başka bölüme geçildi: ilerleme sıfırlanır
+            history.episode, history.position, history.duration = video, 0, 0
+            history.save()
+        else:
+            history.save(update_fields=['watched_at'])
+        resume_at = history.resume_at
         episodes = series.episodes()
         idx = next((n for n, ep in enumerate(episodes) if ep.id == video.id), None)
         if idx is not None:
@@ -383,9 +401,37 @@ def WatchSeries(request, mid, pid):
             next_ep = episodes[idx + 1] if idx + 1 < len(episodes) else None
     return render(request, 'watch.html', {
         "video": video, "videos": video, "profil": profil, 'item': series, 'episode': video,
-        'prev_ep': prev_ep, 'next_ep': next_ep,
+        'prev_ep': prev_ep, 'next_ep': next_ep, 'resume_at': resume_at,
+        'progress_url': reverse('save_progress', args=[profil.id]),
+        'progress_kind': 'dizi', 'progress_id': video.id,
         'back_url': reverse('SeriesDetail', args=[profil.id, series.id]) if series else reverse('index', args=[profil.id]),
     })
+
+
+@login_required(login_url=LOGIN)
+@require_POST
+def save_progress(request, pid):
+    """Oynatıcıdan gelen ilerlemeyi (saniye) kaydeder. Yalnızca mevcut geçmiş kaydı güncellenir."""
+    profil = get_own_profil(request, pid)
+    try:
+        position = max(0, int(float(request.POST.get('position', 0))))
+        duration = max(0, int(float(request.POST.get('duration', 0))))
+        video_id = int(request.POST.get('id'))
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'geçersiz veri'}, status=400)
+    kind = request.POST.get('kind')
+    if kind == 'film':
+        qs = WatchHistory.objects.filter(profil=profil, movie__url_id=video_id)
+    elif kind == 'dizi':
+        qs = WatchHistory.objects.filter(profil=profil, episode_id=video_id)
+    else:
+        return JsonResponse({'error': 'geçersiz tür'}, status=400)
+    if duration:
+        position = min(position, duration)
+    updated = qs.update(position=position, duration=duration, watched_at=timezone.now())
+    if not updated:
+        return JsonResponse({'error': 'kayıt yok'}, status=404)
+    return JsonResponse({'ok': True, 'position': position})
 
 
 # ---------------------------------------------------------------------------

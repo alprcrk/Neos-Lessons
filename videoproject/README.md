@@ -1,6 +1,19 @@
 # Moviex
 
+[![Moviex testleri](https://github.com/alprcrk/Neos-Lessons/actions/workflows/moviex.yml/badge.svg)](https://github.com/alprcrk/Neos-Lessons/actions/workflows/moviex.yml)
+![Django 5.2 LTS](https://img.shields.io/badge/Django-5.2_LTS-0C4B33?logo=django)
+![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+
 Neos Yazılım Akademisi'nde ekip olarak geliştirdiğimiz, Django tabanlı film ve dizi izleme platformu.
+
+**Canlı demo:** https://moviex-nfo5.onrender.com — `demo@moviex.com` / `Demo1234`
+(Ücretsiz sunucuda çalışır; bir süre kullanılmadıysa ilk açılış ~1 dakika sürebilir. Ödeme demo modunda simüle edilir.)
+
+![Moviex ana sayfa](docs/anasayfa.jpg)
+
+| Detay sayfası | Mobil |
+| --- | --- |
+| ![Detay](docs/detay.jpg) | ![Mobil görünüm](docs/mobil.jpg) |
 
 ## Özellikler
 
@@ -10,13 +23,15 @@ Neos Yazılım Akademisi'nde ekip olarak geliştirdiğimiz, Django tabanlı film
 - Film / dizi sayfalarında tür filtresi ve sıralama (en yeni, puan, A→Z)
 - Başlık, oyuncu, yönetmen ve türde arama; Türkçe karakter duyarlı, yazarken canlı öneri
 - Sayfa yenilemeden Listeme ekle / çıkar
-- İzleme geçmişi; dizilerde kaldığın bölüm, önceki / sonraki bölüm
+- İzleme geçmişi ve ilerleme: video kaldığın saniyeden açılır, kartlarda ilerleme çubuğu görünür; dizide bölüm bitince sonraki bölüme geri sayım
+- İzleme geçmişi ve Listem'deki türlere göre "Sana özel" öneriler
 - Yorum ve 1–5 yıldız puanlama, puan dağılımı, kendi yorumunu silme
 - Canlı TV kanalları (HLS), kanal geçişi
 - Yeni film/dizi eklendiğinde otomatik bildirim
 - İletişim formu (mesajlar admin panelinde), özel 404 / 500 sayfaları
 - iyzico ile aylık / yıllık abonelik ödemesi (test ortamı); izleme sayfaları yalnızca aktif abonelere açık
 - Gelişmiş admin paneli: görsel önizleme, arama, filtreler, puan sütunu
+- Güvenlik: giriş denemesi sınırı (15 dakikada 5 hatalı deneme), şifre sıfırlama isteği sınırı, HSTS ve güvenlik başlıkları, kullanıcılar yalnızca kendi profil/liste/yorumlarına erişebilir
 
 ## Arayüz
 
@@ -26,8 +41,20 @@ Koyu tema, mobilde alt menü, yatay kaydırılan içerik satırları ve erişile
 ## Testler
 
 ```bash
-python manage.py test appUser appMy
+python manage.py test appUser appMy   # 49 test
 ```
+
+Her push'ta GitHub Actions testleri hem SQLite hem PostgreSQL üzerinde çalıştırır ve eksik migration olup olmadığını kontrol eder.
+
+## Mimari
+
+| Katman | Kullanılan |
+| --- | --- |
+| Backend | Django 5.2 LTS, uygulamalar: `appMy` (katalog, izleme), `appUser` (hesap, profil, abonelik), `appCategory`, `appProfile` |
+| Katalog sorguları | `appMy/catalog.py`: yaş filtresi, puan hesaplama, arama, öneri tek yerde |
+| Arayüz | Django şablonları + `static/moviex/app.css`, `app.js`, `player.js` (framework yok) |
+| Veritabanı | Yerelde SQLite, canlıda `DATABASE_URL` ile PostgreSQL |
+| Yayın | Render (gunicorn + whitenoise), `render.yaml` Blueprint |
 
 ## Kurulum
 
@@ -46,6 +73,25 @@ python manage.py runserver
 - `EMAIL_HOST_PASSWORD` boşsa aktivasyon ve şifre sıfırlama e-postaları terminale yazılır; bağlantıyı oradan açabilirsiniz.
 - Ödemeyi denemek için iyzico **sandbox** anahtarlarını `.env` dosyasına girin. Anahtar yoksa ödeme adımı uyarı verir.
 - Admin (staff) kullanıcılar abonelik olmadan da içerikleri izleyebilir.
+
+## Ortam değişkenleri
+
+| Değişken | Açıklama |
+| --- | --- |
+| `DJANGO_SECRET_KEY` | Zorunlu (canlıda) |
+| `DJANGO_DEBUG` | `0` canlı, `1` geliştirme |
+| `DATABASE_URL` | PostgreSQL adresi (ör. Neon). Boşsa SQLite kullanılır |
+| `MOVIEX_DEMO_MODE` | `1`: e-postasız kayıt, simüle ödeme, giriş sayfasında demo hesap |
+| `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` | Aktivasyon ve şifre sıfırlama e-postaları |
+| `IYZICO_API_KEY`, `IYZICO_SECRET_KEY` | iyzico sandbox anahtarları |
+
+### Render'da kalıcı veritabanı
+
+Ücretsiz Render sunucusunda SQLite dosyası her yeni yüklemede sıfırlanır. Verilerin kalıcı olması için:
+
+1. [neon.tech](https://neon.tech) üzerinde ücretsiz bir PostgreSQL projesi oluşturun ve bağlantı adresini kopyalayın (`postgresql://...`).
+2. Render → moviex servisi → **Environment** → `DATABASE_URL` değerine bu adresi yapıştırın ve kaydedin.
+3. Render yeniden yükleme yapar; tablolar, demo içerik ve demo hesap otomatik oluşturulur.
 
 ## Güvenlik notları
 

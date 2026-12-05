@@ -98,7 +98,24 @@ class WatchHistory(models.Model):
     movie = models.ForeignKey(Movie, verbose_name=("Film"), on_delete=models.CASCADE, null=True, blank=True)
     series = models.ForeignKey(Series, verbose_name=("Dizi"), on_delete=models.CASCADE, null=True, blank=True)
     episode = models.ForeignKey(SeriesVideo, verbose_name=("Bölüm"), on_delete=models.SET_NULL, null=True, blank=True)
+    position = models.PositiveIntegerField(("Kalınan saniye"), default=0)
+    duration = models.PositiveIntegerField(("Video süresi (sn)"), default=0)
     watched_at = models.DateTimeField(("Son izleme"), auto_now=True)
+
+    @property
+    def percent(self):
+        if not self.duration:
+            return 0
+        return min(100, int(self.position * 100 / self.duration))
+
+    @property
+    def finished(self):
+        return bool(self.duration) and self.position >= self.duration - 20
+
+    @property
+    def resume_at(self):
+        """Videoyu açarken atlanacak saniye; bitmişse veya çok başındaysa 0."""
+        return 0 if self.finished or self.position < 10 else self.position
 
     class Meta:
         ordering = ['-watched_at']

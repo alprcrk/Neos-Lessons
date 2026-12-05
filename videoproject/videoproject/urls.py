@@ -45,6 +45,7 @@ urlpatterns = [
     path('api/<pid>/ara/', search_suggest, name="search_suggest"),
     path('Moviex/<pid>/listem/<str:kind>/<int:item_id>/', toggle_mylist, name="toggle_mylist"),
     path('yorum/<int:cid>/sil/', comment_delete, name="comment_delete"),
+    path('Moviex/<pid>/ilerleme/', save_progress, name="save_progress"),
     path('abonelik/', Abonelik, name="Abonelik"),
     path('payment/', payment, name='payment'),
     path('success/', success, name='success'),

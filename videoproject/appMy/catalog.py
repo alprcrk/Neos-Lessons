@@ -124,3 +124,28 @@ def search(profil, query, limit=None):
     results.sort(key=lambda r: (r[0], r[1].rating or 0), reverse=True)
     items = [i for _, i in results]
     return items[:limit] if limit else items
+
+
+def for_you(profil, history, list_items, limit=12):
+    """İzleme geçmişi ve Listem'deki türlere göre öneri.
+
+    Her türe, o türdeki izlenen/listelenen içerik sayısı kadar ağırlık verilir;
+    profilin zaten izlediği veya listesine eklediği içerikler önerilmez.
+    Geçmiş yoksa boş liste döner (satır gösterilmez).
+    """
+    seen = {(i.kind, i.id) for i in list(history) + list(list_items)}
+    if not seen:
+        return []
+    weights = {}
+    for item in list(history) + list(list_items):
+        for g in item.subcategory.all():
+            weights[g.id] = weights.get(g.id, 0) + 1
+    scored = []
+    for item in list(movies(profil)) + list(series(profil)):
+        if (item.kind, item.id) in seen:
+            continue
+        score = sum(weights.get(g.id, 0) for g in item.subcategory.all())
+        if score:
+            scored.append((score, item.rating or 0, item))
+    scored.sort(key=lambda s: (s[0], s[1]), reverse=True)
+    return [i for *_, i in scored[:limit]]

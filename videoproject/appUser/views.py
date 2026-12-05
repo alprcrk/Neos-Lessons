@@ -26,9 +26,14 @@ from django.views.decorators.http import require_POST
 from appCategory.models import *
 from appMy.models import *
 from .models import *
+from . import ratelimit
 from .utils import get_own_profil, get_userinfo, is_strong_password, subscription_required
 
 logger = logging.getLogger(__name__)
+
+LOGIN_MAX_FAILS = 5
+LOGIN_MAX_FAILS_IP = 30
+LOGIN_WINDOW = 15 * 60
 
 MAX_PROFILES = 5
 PASSWORD_RULE_MESSAGE = "Şifre en az 6 karakter olmalı, en az bir büyük harf ve bir rakam içermelidir."
@@ -64,6 +69,11 @@ def sendMail(request):
     """Şifremi unuttum: şifre e-postayla GÖNDERİLMEZ, tek kullanımlık sıfırlama bağlantısı gönderilir."""
     if request.method == 'POST':
         email = (request.POST.get('email') or '').strip()
+        ip = ratelimit.client_ip(request)
+        # E-posta spam koruması: IP başına saatte 5 sıfırlama isteği
+        if ratelimit.hit('reset', ip, window=3600) > 5:
+            messages.warning(request, "Çok fazla istek gönderildi. Lütfen bir saat sonra tekrar deneyin.")
+            return redirect('sifreunutma')
         current_site = get_current_site(request)
         for user in User.objects.filter(email__iexact=email, is_active=True):
             message = render_to_string('user/password_reset_email.txt', {
@@ -135,11 +145,20 @@ def LoginUser(request):
     if request.method == "POST":
         username = (request.POST.get("username") or '').strip()
         password = request.POST.get("password") or ''
+        ip = ratelimit.client_ip(request)
+
+        # Kaba kuvvet koruması: aynı IP + hesap için 15 dakikada 5, aynı IP için 30 hatalı deneme
+        if ratelimit.is_limited('login', ip, username, limit=LOGIN_MAX_FAILS) or \
+                ratelimit.is_limited('login-ip', ip, limit=LOGIN_MAX_FAILS_IP):
+            messages.warning(request, "Çok fazla hatalı giriş denemesi. Lütfen 15 dakika sonra tekrar deneyin.")
+            return redirect('LoginUser')
 
         # Kullanıcı adı yerine e-posta girildiyse (ör. .com.tr, .net dahil) kullanıcı adını bul
         if "@" in username:
             account = User.objects.filter(email__iexact=username).first()
             if account is None:
+                ratelimit.hit('login', ip, username, window=LOGIN_WINDOW)
+                ratelimit.hit('login-ip', ip, window=LOGIN_WINDOW)
                 messages.warning(request, "Kullanıcı adı veya şifre yanlış !!")
                 return redirect('LoginUser')
             username = account.username
@@ -151,6 +170,7 @@ def LoginUser(request):
 
         user = authenticate(request, username=username, password=password)
         if user is not None:
+            ratelimit.reset('login', ip, request.POST.get("username", "").strip())
             login(request, user)
             messages.success(request, "Hoşgeldiniz, {} {}".format(user.first_name, user.last_name))
             next_url = request.POST.get('next') or request.GET.get('next')
@@ -159,6 +179,8 @@ def LoginUser(request):
             if get_userinfo(user).has_active_package() or user.is_staff:
                 return redirect('ProfileUser')
             return redirect('Abonelik')
+        ratelimit.hit('login', ip, request.POST.get("username", "").strip(), window=LOGIN_WINDOW)
+        ratelimit.hit('login-ip', ip, window=LOGIN_WINDOW)
         messages.warning(request, "Kullanıcı adı veya şifre yanlış !!")
         return redirect('LoginUser')
     return render(request, 'user/login.html', {'demo_mode': settings.DEMO_MODE})

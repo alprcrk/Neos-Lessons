@@ -8,8 +8,8 @@ from appUser.tests import make_user
 from .models import Comment, ContactMessage, Movie, MovieMaker, MoviesVideo, Series, SeriesVideo
 
 
-class CatalogFeatureTests(TestCase):
-    """Yeni katalog özellikleri: yaş filtresi, listem, izleme geçmişi, arama, yorum silme, iletişim."""
+class CatalogFixture(TestCase):
+    """Ortak test verisi: iki kullanıcı, yaş işaretli filmler ve sıralanacak bölümlü bir dizi."""
 
     def setUp(self):
         self.user, self.profil = make_user("ayse", package_days=30)
@@ -45,6 +45,11 @@ class CatalogFeatureTests(TestCase):
     def _cat(self):
         from appCategory.models import Category
         return Category.objects.create(title="Dizi")
+
+
+
+class CatalogFeatureTests(CatalogFixture):
+    """Katalog özellikleri: yaş filtresi, listem, izleme geçmişi, arama, yorum silme, iletişim."""
 
     # --- Yaş filtresi -------------------------------------------------------
     def test_kid_profile_sees_only_age_appropriate_content(self):
@@ -160,3 +165,56 @@ class CatalogFeatureTests(TestCase):
         self.client.logout()
         for name in ('indexPage', 'LoginUser', 'RegisterUser', 'SssPage', 'ContactUs', 'sifreunutma'):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
+
+
+class ProgressAndRecommendationTests(CatalogFixture):
+    """İzleme ilerlemesi (saniye) ve 'Sana özel' önerileri."""
+
+    def _progress(self, kind, vid, position, duration, profil=None):
+        return self.client.post(reverse('save_progress', args=[(profil or self.profil).id]),
+                                {'kind': kind, 'id': vid, 'position': position, 'duration': duration})
+
+    def test_movie_progress_saved_and_resumed(self):
+        self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))
+        self.assertEqual(self._progress('film', self.video.id, 754.6, 5400).json()['position'], 754)
+        h = WatchHistory.objects.get(profil=self.profil, movie=self.family)
+        self.assertEqual((h.position, h.duration, h.percent), (754, 5400, 13))
+        resp = self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))
+        self.assertEqual(resp.context['resume_at'], 754)
+        self.assertContains(resp, 'data-resume="754"')
+        resp = self.client.get(reverse('ContentDetail', args=[self.profil.id, self.family.id]))
+        self.assertContains(resp, "Devam et · 12:34")
+
+    def test_finished_movie_starts_over_and_leaves_continue_row(self):
+        self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))
+        self._progress('film', self.video.id, 5395, 5400)
+        resp = self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))
+        self.assertEqual(resp.context['resume_at'], 0)
+        resp = self.client.get(reverse('index', args=[self.profil.id]))
+        self.assertEqual(resp.context['continue_items'], [])
+
+    def test_new_episode_resets_progress(self):
+        self.client.get(reverse('WatchSeries', args=[self.profil.id, self.ep1.id]))
+        self._progress('dizi', self.ep1.id, 300, 1500)
+        resp = self.client.get(reverse('WatchSeries', args=[self.profil.id, self.ep1.id]))
+        self.assertEqual(resp.context['resume_at'], 300)
+        resp = self.client.get(reverse('WatchSeries', args=[self.profil.id, self.ep2.id]))
+        self.assertEqual(resp.context['resume_at'], 0)
+        # Eski bölüme ait ilerleme artık yeni bölüme yazılamaz
+        self.assertEqual(self._progress('dizi', self.ep1.id, 400, 1500).status_code, 404)
+
+    def test_progress_requires_own_profile_and_valid_data(self):
+        self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))
+        self.assertEqual(self._progress('film', self.video.id, 10, 100, profil=self.other_profil).status_code, 404)
+        self.assertEqual(self._progress('film', 'abc', 10, 100).status_code, 400)
+        self.assertEqual(self._progress('x', self.video.id, 10, 100).status_code, 400)
+        self.assertEqual(self.client.get(reverse('save_progress', args=[self.profil.id])).status_code, 405)
+
+    def test_for_you_recommends_unwatched_same_genre(self):
+        other_comedy = Movie.objects.create(title="Komik Film", yil=2021)
+        other_comedy.subcategory.add(self.komedi)
+        resp = self.client.get(reverse('index', args=[self.profil.id]))
+        self.assertEqual(resp.context['for_you'], [])  # geçmiş yokken öneri yok
+        self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))  # Çılgın Aile (Komedi)
+        resp = self.client.get(reverse('index', args=[self.profil.id]))
+        self.assertEqual([i.title for i in resp.context['for_you']], ["Komik Film"])

@@ -22,10 +22,11 @@
         <a class="card__poster" href="{% if h.episode %}{% url 'WatchSeries' profil.id h.episode.id %}{% else %}{% play_url item profil.id %}{% endif %}" aria-label="{{ item.title }} izlemeye devam et">
           {% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy" style="object-position:center 25%">{% endif %}
           <span class="card__play"><span><i class="fa-solid fa-play"></i></span></span>
+          {% if h.percent %}<span class="card__progress" aria-label="%{{ h.percent }} izlendi"><i style="width:{{ h.percent }}%"></i></span>{% endif %}
         </a>
         <div class="card__body">
           <h3 class="card__title">{{ item.title }}</h3>
-          <div class="card__sub">{% if h.episode %}S{{ h.episode.sezon }} · B{{ h.episode.bölüm }} · {% endif %}{{ h.watched_at|timesince }} önce</div>
+          <div class="card__sub">{% if h.episode %}S{{ h.episode.sezon }} · B{{ h.episode.bölüm }} · {% endif %}{% if h.resume_at %}{{ h.resume_at|mmss }}'da kaldın{% else %}{{ h.watched_at|timesince }} önce{% endif %}</div>
         </div>
       </article>
       {% endwith %}{% endfor %}
@@ -35,6 +36,7 @@
 </section>
 {% endif %}
 
+{% if for_you %}{% with t=profil.name|add:" için öneriler" %}{% include 'part/_rail.html' with rail_title=t rail_items=for_you %}{% endwith %}{% endif %}
 {% if my_list %}{% url 'AddList' profil.id as more %}{% include 'part/_rail.html' with rail_title='Listem' rail_items=my_list rail_more=more %}{% endif %}
 {% include 'part/_rail.html' with rail_title='Yeni eklenenler' rail_items=newest %}
 {% if top_rated %}{% include 'part/_rail.html' with rail_title='En yüksek puanlılar' rail_items=top_rated %}{% endif %}

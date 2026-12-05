@@ -72,3 +72,15 @@ def img_url(field, fallback='img/profile/logo-p1.png'):
     except ValueError:
         pass
     return static(fallback)
+
+
+@register.filter
+def mmss(seconds):
+    """Saniyeyi 1:05:09 / 12:30 biçimine çevirir."""
+    try:
+        seconds = int(seconds)
+    except (TypeError, ValueError):
+        return ''
+    h, rem = divmod(seconds, 3600)
+    m, s = divmod(rem, 60)
+    return f'{h}:{m:02d}:{s:02d}' if h else f'{m}:{s:02d}'

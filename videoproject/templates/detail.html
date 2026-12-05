@@ -20,9 +20,9 @@
       {% if item.text %}<p class="detail-desc">{{ item.text }}</p>{% endif %}
       <div class="detail-actions">
         {% if last_watch and last_watch.episode %}
-          <a class="btn btn-primary btn-lg" href="{% url 'WatchSeries' profil.id last_watch.episode.id %}"><i class="fa-solid fa-play"></i>Devam et · S{{ last_watch.episode.sezon }}B{{ last_watch.episode.bölüm }}</a>
+          <a class="btn btn-primary btn-lg" href="{% url 'WatchSeries' profil.id last_watch.episode.id %}"><i class="fa-solid fa-play"></i>Devam et · S{{ last_watch.episode.sezon }}B{{ last_watch.episode.bölüm }}{% if last_watch.resume_at %} · {{ last_watch.resume_at|mmss }}{% endif %}</a>
         {% elif purl %}
-          <a class="btn btn-primary btn-lg" href="{{ purl }}"><i class="fa-solid fa-play"></i>{% if last_watch %}Tekrar izle{% else %}İzle{% endif %}</a>
+          <a class="btn btn-primary btn-lg" href="{{ purl }}"><i class="fa-solid fa-play"></i>{% if last_watch.resume_at %}Devam et · {{ last_watch.resume_at|mmss }}{% elif last_watch %}Tekrar izle{% else %}İzle{% endif %}</a>
         {% endif %}
         {% if item.fragman %}<button class="btn btn-ghost btn-lg" type="button" data-open="trailer"><i class="fa-solid fa-clapperboard"></i>Fragman</button>{% endif %}
         {% include 'part/_list_button.html' %}
