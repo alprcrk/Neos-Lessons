@@ -20,7 +20,7 @@
       {% if prev_ep %}<a class="btn btn-sm btn-ghost" href="{% url 'WatchSeries' profil.id prev_ep.id %}"><i class="fa-solid fa-backward-step"></i><span class="hide-sm">Önceki</span></a>{% endif %}
       {% if next_ep %}<a class="btn btn-sm btn-primary" href="{% url 'WatchSeries' profil.id next_ep.id %}">Sonraki bölüm<i class="fa-solid fa-forward-step"></i></a>{% endif %}
     </div>
-    <div class="watch__player" id="player" data-resume="{{ resume_at|default:0 }}" data-progress-url="{{ progress_url }}" data-kind="{{ progress_kind }}" data-id="{{ progress_id }}" {% if next_ep %}data-next="{% url 'WatchSeries' profil.id next_ep.id %}"{% endif %}>{% video video.url '100% x 100%' %}</div>
+    <div class="watch__player" id="player" data-resume="{{ resume_at|default:0 }}" data-progress-url="{{ progress_url }}" data-kind="{{ progress_kind }}" data-id="{{ progress_id }}" {% if next_ep %}data-next="{% url 'WatchSeries' profil.id next_ep.id %}"{% endif %}>{% if yt_id %}<iframe id="yt-player" src="https://www.youtube-nocookie.com/embed/{{ yt_id }}?enablejsapi=1&amp;rel=0&amp;modestbranding=1&amp;playsinline=1&amp;autoplay=1{% if resume_at %}&amp;start={{ resume_at }}{% endif %}&amp;origin={{ request.scheme }}://{{ request.get_host }}" title="{{ item.title|default:video.title }}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>{% else %}{% video video.url '100% x 100%' %}{% endif %}</div>
     <div class="up-next" id="up-next" hidden>
       <p>Sonraki bölüm <strong id="up-next-count">8</strong> sn içinde başlıyor</p>
       <div style="display:flex;gap:8px"><a class="btn btn-primary btn-sm" id="up-next-go" href="#">Şimdi izle</a><button class="btn btn-ghost btn-sm" type="button" id="up-next-cancel">İptal</button></div>
@@ -28,7 +28,7 @@
     {% if resume_at %}<div class="resume-note" id="resume-note"><i class="fa-solid fa-clock-rotate-left"></i> Kaldığın yerden devam ediliyor ({{ resume_at|mmss }})</div>{% endif %}
   </div>
   {% csrf_token %}
-  <script src="https://player.vimeo.com/api/player.js"></script>
+  {% if yt_id %}<script src="https://www.youtube.com/iframe_api"></script>{% else %}<script src="https://player.vimeo.com/api/player.js"></script>{% endif %}
   <script src="{% static 'moviex/player.js' %}" defer></script>
   <script src="{% static 'moviex/app.js' %}" defer></script>
 </body>

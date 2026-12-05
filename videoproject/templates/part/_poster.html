@@ -1,0 +1,1 @@
+{% if item.poster_src %}<img src="{{ item.poster_src }}"{% if item.poster_fallback %} data-alt-src="{{ item.poster_fallback }}"{% endif %} alt="{{ alt|default:'' }}" {% if not eager %}loading="lazy"{% endif %} data-fallback{% if pos %} style="object-position:{{ pos }}"{% endif %}>{% endif %}

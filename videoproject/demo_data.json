@@ -691,5 +691,474 @@
       "description": "Wednesday 1. sezon şimdi Moviex'te. Dizi sayfasından bölümlere göz at.",
       "created_at": "2026-12-03T18:00:00Z"
     }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 19,
+    "fields": {
+      "title": "Animasyon",
+      "slug": "animasyon"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 6,
+    "fields": {
+      "title": "Elephants Dream",
+      "url": "https://www.youtube.com/watch?v=TLkA0RELQ1g"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 8,
+    "fields": {
+      "user": null,
+      "title": "Elephants Dream",
+      "text": "Proog ile genç Emo, sonu gelmeyen koridorlar ve tuhaf makinelerle dolu bir dünyada dolaşır. Proog bu dünyanın kurallarını bildiğine inanır, Emo ise gördüklerini sorgulamaya başlar. Dünyanın ilk açık kaynaklı filmi.",
+      "image": "",
+      "yil": 2006,
+      "category": 1,
+      "subcategory": [
+        19,
+        12,
+        13
+      ],
+      "cast": "",
+      "director": "Bassam Kurdali",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        3
+      ],
+      "fragman": "",
+      "url": 6,
+      "duration": 11,
+      "poster_url": "",
+      "license": "CC BY 2.5",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 7,
+    "fields": {
+      "title": "Big Buck Bunny",
+      "url": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 9,
+    "fields": {
+      "user": null,
+      "title": "Big Buck Bunny",
+      "text": "İri ve uysal tavşan Buck'ın huzurlu günü, ormandaki üç yaramaz kemirgen küçük hayvanlara eziyet etmeye başlayınca bozulur. Buck, sabrı tükendiğinde onlara unutamayacakları bir ders vermeye karar verir.",
+      "image": "",
+      "yil": 2008,
+      "category": 1,
+      "subcategory": [
+        19,
+        10
+      ],
+      "cast": "",
+      "director": "Sacha Goedegebure",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        1
+      ],
+      "fragman": "",
+      "url": 7,
+      "duration": 10,
+      "poster_url": "",
+      "license": "CC BY 3.0",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://peach.blender.org/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 8,
+    "fields": {
+      "title": "Sintel",
+      "url": "https://www.youtube.com/watch?v=eRsGyueVLvQ"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 10,
+    "fields": {
+      "user": null,
+      "title": "Sintel",
+      "text": "Genç savaşçı Sintel, yaralı bulup büyüttüğü yavru ejderha Scales kaçırılınca onu bulmak için tehlikeli bir yolculuğa çıkar. Karlı dağlardan çöllere uzanan arayışın sonunda acı bir gerçekle yüzleşir.",
+      "image": "",
+      "yil": 2010,
+      "category": 1,
+      "subcategory": [
+        19,
+        13,
+        9
+      ],
+      "cast": "",
+      "director": "Colin Levy",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        3,
+        5
+      ],
+      "fragman": "",
+      "url": 8,
+      "duration": 15,
+      "poster_url": "",
+      "license": "CC BY 3.0",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://durian.blender.org/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 9,
+    "fields": {
+      "title": "Tears of Steel",
+      "url": "https://www.youtube.com/watch?v=R6MlUcmOul8"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 11,
+    "fields": {
+      "user": null,
+      "title": "Tears of Steel",
+      "text": "Gelecekte Amsterdam, robotların saldırısı altındadır. Bir grup bilim insanı ve asker, felakete yol açan bir ayrılığın yaşandığı ana dönerek geçmişi değiştirmeye çalışır. Gerçek çekim ve görsel efektlerle hazırlanmış bilim kurgu.",
+      "image": "",
+      "yil": 2012,
+      "category": 1,
+      "subcategory": [
+        12,
+        8
+      ],
+      "cast": "Derek de Lint, Sergio Hasselbaink, Vanja Rukavina, Denise Rebergen, Rogier Schippers",
+      "director": "Ian Hubert",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        3,
+        5
+      ],
+      "fragman": "",
+      "url": 9,
+      "duration": 12,
+      "poster_url": "",
+      "license": "CC BY 3.0",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://mango.blender.org/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 10,
+    "fields": {
+      "title": "Cosmos Laundromat",
+      "url": "https://www.youtube.com/watch?v=Y-rmzh0PI3c"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 12,
+    "fields": {
+      "user": null,
+      "title": "Cosmos Laundromat",
+      "text": "Issız bir adada yaşamaktan bıkmış koyun Franck, gizemli satıcı Victor'la karşılaşır. Victor ona yepyeni hayatlar vaat eder; ama her yeni hayat, beklediğinden çok farklıdır.",
+      "image": "",
+      "yil": 2015,
+      "category": 1,
+      "subcategory": [
+        19,
+        13,
+        11
+      ],
+      "cast": "",
+      "director": "Mathieu Auvray",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        3
+      ],
+      "fragman": "",
+      "url": 10,
+      "duration": 12,
+      "poster_url": "",
+      "license": "CC BY",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 11,
+    "fields": {
+      "title": "Spring",
+      "url": "https://www.youtube.com/watch?v=WhWc3b3KhnY"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 13,
+    "fields": {
+      "user": null,
+      "title": "Spring",
+      "text": "Bir çoban kız ve köpeği, kışı sona erdirmek için eski ruhlarla yüzleşir. Doğanın döngüsünü anlatan, nefes kesici görüntülere sahip şiirsel bir kısa film.",
+      "image": "",
+      "yil": 2019,
+      "category": 1,
+      "subcategory": [
+        19,
+        13
+      ],
+      "cast": "",
+      "director": "Andy Goralczyk",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        2
+      ],
+      "fragman": "",
+      "url": 11,
+      "duration": 8,
+      "poster_url": "",
+      "license": "CC BY 4.0",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 12,
+    "fields": {
+      "title": "Agent 327: Operation Barbershop",
+      "url": "https://www.youtube.com/watch?v=mN0zPOpADL4"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 14,
+    "fields": {
+      "user": null,
+      "title": "Agent 327: Operation Barbershop",
+      "text": "Hollanda'nın en ünlü gizli ajanı 327, sıradan görünen bir berber dükkânında saklanan büyük bir sırrın peşine düşer. Aksiyon ve komediyi bir araya getiren çizgi roman uyarlaması.",
+      "image": "",
+      "yil": 2017,
+      "category": 1,
+      "subcategory": [
+        19,
+        8,
+        10
+      ],
+      "cast": "",
+      "director": "Colin Levy, Hjalti Hjálmarsson",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        2
+      ],
+      "fragman": "",
+      "url": 12,
+      "duration": 4,
+      "poster_url": "",
+      "license": "CC BY",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 13,
+    "fields": {
+      "title": "Sprite Fright",
+      "url": "https://www.youtube.com/watch?v=_cMxraX_5RE"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 15,
+    "fields": {
+      "user": null,
+      "title": "Sprite Fright",
+      "text": "Bir grup genç, ormanda eğlenmek için kamp kurduğunda sevimli görünen orman perileriyle karşılaşır. Ancak doğaya saygısızlık ettikçe periler hiç de sevimli olmadıklarını gösterir. 80'lerin korku filmlerine komik bir selam.",
+      "image": "",
+      "yil": 2021,
+      "category": 1,
+      "subcategory": [
+        19,
+        14,
+        10
+      ],
+      "cast": "",
+      "director": "Matthew Luhn, Hjalti Hjálmarsson",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        3
+      ],
+      "fragman": "",
+      "url": 13,
+      "duration": 10,
+      "poster_url": "",
+      "license": "CC BY",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/sprite-fright/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 14,
+    "fields": {
+      "title": "Coffee Run",
+      "url": "https://www.youtube.com/watch?v=PVGeM40dABA"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 16,
+    "fields": {
+      "user": null,
+      "title": "Coffee Run",
+      "text": "Kafeinle hızlanan genç bir kadın, koşarken geçmiş ilişkisinin tatlı-acı anılarının içinden geçer. Kısa ama duygusu yüksek bir animasyon.",
+      "image": "",
+      "yil": 2020,
+      "category": 1,
+      "subcategory": [
+        19,
+        11
+      ],
+      "cast": "",
+      "director": "Hjalti Hjálmarsson",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        2
+      ],
+      "fragman": "",
+      "url": 14,
+      "duration": 3,
+      "poster_url": "",
+      "license": "CC BY 4.0",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/coffee-run/"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 15,
+    "fields": {
+      "title": "Charge",
+      "url": "https://www.youtube.com/watch?v=UXqq0ZvbOnk"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 17,
+    "fields": {
+      "user": null,
+      "title": "Charge",
+      "text": "Enerjinin kıt olduğu distopik bir gelecekte yaşlı ve yoksul bir adam bir pil fabrikasına girer. Kısa sürede ölümcül bir güvenlik robotuyla ve çıkışı olmayan bir durumla karşı karşıya kalır.",
+      "image": "",
+      "yil": 2022,
+      "category": 1,
+      "subcategory": [
+        19,
+        8,
+        12
+      ],
+      "cast": "",
+      "director": "Hjalti Hjálmarsson",
+      "writers": "",
+      "slug": null,
+      "moviemaker": [
+        3,
+        5
+      ],
+      "fragman": "",
+      "url": 15,
+      "duration": 4,
+      "poster_url": "",
+      "license": "CC BY",
+      "credit": "(CC) Blender Foundation | studio.blender.org",
+      "source_url": "https://studio.blender.org/films/charge/"
+    }
+  },
+  {
+    "model": "appMy.seriesvideo",
+    "pk": 3,
+    "fields": {
+      "title": "Caminandes: Llama Drama",
+      "url": "https://www.youtube.com/watch?v=JOhiWY7XmoY",
+      "sezon": "1",
+      "bölüm": "1"
+    }
+  },
+  {
+    "model": "appMy.seriesvideo",
+    "pk": 4,
+    "fields": {
+      "title": "Caminandes: Gran Dillama",
+      "url": "https://www.youtube.com/watch?v=Z4C82eyhwgU",
+      "sezon": "1",
+      "bölüm": "2"
+    }
+  },
+  {
+    "model": "appMy.seriesvideo",
+    "pk": 5,
+    "fields": {
+      "title": "Caminandes: Llamigos",
+      "url": "https://www.youtube.com/watch?v=SkVqJ1SGeL0",
+      "sezon": "1",
+      "bölüm": "3"
+    }
+  },
+  {
+    "model": "appMy.series",
+    "pk": 5,
+    "fields": {
+      "user": null,
+      "title": "Caminandes",
+      "text": "İnatçı lama Koro, Patagonya'nın ıssız topraklarında hep yolun ya da çitin öbür tarafındaki daha iyi hayatın peşindedir. Klasik Chuck Jones çizgi filmlerinden ilham alan, her bölümü birkaç dakikalık komik bir animasyon dizisi.",
+      "image": "",
+      "category": 2,
+      "subcategory": [
+        19,
+        10
+      ],
+      "year": 2013,
+      "cast": "",
+      "director": "Pablo Vazquez",
+      "writers": "",
+      "slug": "caminandes",
+      "moviemaker": [
+        1
+      ],
+      "fragman": "",
+      "url": [
+        3,
+        4,
+        5
+      ],
+      "poster_url": "",
+      "license": "CC BY",
+      "credit": "(CC) Blender Foundation | caminandes.com",
+      "source_url": "https://studio.blender.org/films/caminandes-3/"
+    }
+  },
+  {
+    "model": "appUser.bildirim",
+    "pk": 3,
+    "fields": {
+      "name": "Yeni: 10 açık film ve Caminandes",
+      "description": "Blender Vakfı'nın açık lisanslı filmleri Sintel, Big Buck Bunny, Tears of Steel, Spring ve fazlası artık katalogda.",
+      "created_at": "2026-12-05T15:00:00Z"
+    }
   }
 ]

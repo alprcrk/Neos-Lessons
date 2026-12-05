@@ -4,6 +4,8 @@ from django.db import models
 from django.contrib.auth.models import User
 from django.utils.text import slugify
 from appCategory.models import *
+import re
+
 from embed_video.fields import EmbedVideoField
 from django.db.models.signals import pre_save
 from django.dispatch import receiver
@@ -57,8 +59,61 @@ class MovieMaker(models.Model):
     def __str__(self):
         return self.title or ''
 
+_YT_RE = re.compile(r'(?:youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([A-Za-z0-9_-]{11})')
+
+
+def youtube_id(url):
+    """YouTube adresinden 11 karakterlik video kimliğini döndürür; YouTube değilse None."""
+    m = _YT_RE.search(url or '')
+    return m.group(1) if m else None
+
+
+class OpenContentMixin(models.Model):
+    """Açık lisanslı içerikler için uzak afiş ve lisans bilgisi.
+
+    Afiş önceliği: yüklenen görsel > poster_url > videonun YouTube kapak görseli.
+    """
+    poster_url = models.URLField(("Afiş adresi (isteğe bağlı)"), blank=True)
+    license = models.CharField(("Lisans"), max_length=80, blank=True,
+                               help_text="Ör. CC BY 4.0. Doluysa detay sayfasında gösterilir.")
+    credit = models.CharField(("Yapımcı / atıf"), max_length=120, blank=True,
+                              help_text="Ör. (CC) Blender Foundation | studio.blender.org")
+    source_url = models.URLField(("Kaynak sayfası"), blank=True)
+
+    class Meta:
+        abstract = True
+
+    def _video_url(self):
+        raise NotImplementedError
+
+    @property
+    def youtube_id(self):
+        return youtube_id(self._video_url())
+
+    @property
+    def poster_src(self):
+        if self.image:
+            return self.image.url
+        if self.poster_url:
+            return self.poster_url
+        if self.youtube_id:
+            return f'https://i.ytimg.com/vi/{self.youtube_id}/maxresdefault.jpg'
+        return ''
+
+    @property
+    def poster_fallback(self):
+        """Yüksek çözünürlüklü kapak yoksa kullanılacak, her videoda bulunan kapak."""
+        if not self.image and not self.poster_url and self.youtube_id:
+            return f'https://i.ytimg.com/vi/{self.youtube_id}/hqdefault.jpg'
+        return ''
+
+    @property
+    def is_remote_poster(self):
+        return not self.image and bool(self.poster_src)
+
+
 # FİLM CLASS
-class Movie(models.Model):
+class Movie(OpenContentMixin):
     user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.CASCADE, null=True)
     title = models.CharField(("Film Adı"), max_length=50)
     text = models.TextField(("Film Açıklama"), max_length=500, blank=True)
@@ -71,7 +126,7 @@ class Movie(models.Model):
     writers = models.CharField(("Senarist"), max_length=50, blank=True)
     slug = models.SlugField(("Slug Film"), blank=True, null=True)
     moviemaker = models.ManyToManyField(MovieMaker, verbose_name=("İzleyici İşaretçileri"))
-    fragman = models.FileField(("Frgaman"), upload_to=None, max_length=100, null=True)
+    fragman = models.FileField(("Frgaman"), upload_to=None, max_length=100, null=True, blank=True)
     url = models.ForeignKey(MoviesVideo, verbose_name=("Film"), on_delete=models.CASCADE, null=True)
     duration = models.PositiveSmallIntegerField(("Süre (dk)"), blank=True, null=True)
 
@@ -85,25 +140,28 @@ class Movie(models.Model):
     def release_year(self):
         return self.yil
 
+    def _video_url(self):
+        return self.url.url if self.url_id and self.url else ''
+
     def __str__(self):
         return self.title
 
 # ********************
 # DİZİ CLASS
-class Series(models.Model):
+class Series(OpenContentMixin):
     user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.CASCADE,null=True)
     title=models.CharField(("Dizi Adı"), max_length=50)
     text=models.TextField(("Dizi Açıklama"),max_length=500)
-    image=models.ImageField(("Dizi Resim"), upload_to=None,)
+    image=models.ImageField(("Dizi Resim"), upload_to=None, blank=True)
     category=models.ForeignKey(Category, verbose_name=("Category"), on_delete=models.CASCADE)
     subcategory=models.ManyToManyField(Subcategory, verbose_name=("Alt Category"),blank=True)
     year=models.PositiveIntegerField(default=current_year, validators=[MinValueValidator(1984), max_value_current_year])
-    cast=models.TextField(("Oyuncular"),max_length=500)
-    director=models.CharField(("Yönetmen"), max_length=50)
-    writers=models.CharField(("Senarist"), max_length=50)
+    cast=models.TextField(("Oyuncular"),max_length=500, blank=True)
+    director=models.CharField(("Yönetmen"), max_length=50, blank=True)
+    writers=models.CharField(("Senarist"), max_length=50, blank=True)
     slug=models.SlugField(("Slug Dizi"),blank=True,null=True)
     moviemaker=models.ManyToManyField(MovieMaker, verbose_name=("İzleyici İşaretçileri"),blank=True)
-    fragman = models.FileField(("Frgaman"), upload_to=None, max_length=100,null=True)
+    fragman = models.FileField(("Frgaman"), upload_to=None, max_length=100,null=True, blank=True)
     url = models.ManyToManyField(SeriesVideo, verbose_name=("Dizi"))
 
     kind = 'dizi'
@@ -119,6 +177,10 @@ class Series(models.Model):
     @property
     def release_year(self):
         return self.year
+
+    def _video_url(self):
+        eps = self.episodes()
+        return eps[0].url if eps else ''
 
     def episodes(self):
         """Bölümleri sezon/bölüm numarasına göre (sayısal) sıralı döndürür."""

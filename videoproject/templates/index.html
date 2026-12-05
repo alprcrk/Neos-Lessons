@@ -3,7 +3,7 @@
 {% block content %}
 <section class="landing-hero">
   <div class="collage" aria-hidden="true">
-    {% for i in "123" %}{% for item in posters %}<img src="{{ item.image.url }}" alt="" loading="lazy">{% endfor %}{% endfor %}
+    {% for i in "123" %}{% for item in posters %}{% include 'part/_poster.html' %}{% endfor %}{% endfor %}
   </div>
   <div class="landing-hero__inner">
     <div class="hero__eyebrow" style="justify-content:center"><i class="fa-solid fa-clapperboard"></i>Film · Dizi · Canlı TV</div>
@@ -34,7 +34,7 @@
   <p class="block__sub">Üye ol, hepsini hemen izlemeye başla.</p>
   <div class="grid">
     {% for item in posters|slice:":6" %}
-    <div class="card"><div class="card__poster"><img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy"></div><div class="card__body"><h3 class="card__title">{{ item.title }}</h3><div class="card__sub">{{ item.release_year }} · {% if item.kind == 'film' %}Film{% else %}Dizi{% endif %}</div></div></div>
+    <div class="card"><div class="card__poster">{% include 'part/_poster.html' with alt=item.title %}</div><div class="card__body"><h3 class="card__title">{{ item.title }}</h3><div class="card__sub">{{ item.release_year }} · {% if item.kind == 'film' %}Film{% else %}Dizi{% endif %}</div></div></div>
     {% endfor %}
   </div>
 </div></section>

@@ -80,9 +80,17 @@ def by_genre(profil):
     return rows
 
 
-def featured(profil, limit=5):
-    """Vitrin: fragmanı olan en yeni içerikler."""
-    return [i for i in newest(profil) if i.fragman][:limit]
+def featured(profil, limit=6):
+    """Vitrin: fragmanlı en yeni içerikler ile açık lisanslı (YouTube) içerikler sırayla karışık."""
+    items = newest(profil)
+    with_trailer = [i for i in items if i.fragman]
+    open_items = [i for i in items if not i.fragman and i.youtube_id]
+    mixed = []
+    for pair in zip(with_trailer, open_items):
+        mixed.extend(pair)
+    longer = with_trailer if len(with_trailer) > len(open_items) else open_items
+    mixed.extend(longer[min(len(with_trailer), len(open_items)):])
+    return mixed[:limit]
 
 
 def similar(profil, item, limit=8):

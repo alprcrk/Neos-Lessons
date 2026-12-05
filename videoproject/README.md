@@ -33,6 +33,32 @@ Neos Yazılım Akademisi'nde ekip olarak geliştirdiğimiz, Django tabanlı film
 - Gelişmiş admin paneli: görsel önizleme, arama, filtreler, puan sütunu
 - Güvenlik: giriş denemesi sınırı (15 dakikada 5 hatalı deneme), şifre sıfırlama isteği sınırı, HSTS ve güvenlik başlıkları, kullanıcılar yalnızca kendi profil/liste/yorumlarına erişebilir
 
+## Katalog ve lisanslar
+
+Demo katalogdaki açık lisanslı içerikler Blender Vakfı'nın Creative Commons Attribution (CC BY) lisanslı filmleridir;
+videolar resmi YouTube kanallarından gömülü oynatılır, sunucuya video yüklenmez. Her içeriğin detay sayfasında lisans,
+atıf ve kaynak bağlantısı gösterilir.
+
+| İçerik | Yıl | Lisans |
+| --- | --- | --- |
+| Elephants Dream | 2006 | CC BY 2.5 |
+| Big Buck Bunny | 2008 | CC BY 3.0 |
+| Sintel | 2010 | CC BY 3.0 |
+| Tears of Steel | 2012 | CC BY 3.0 |
+| Caminandes (dizi, 3 bölüm) | 2013–2016 | CC BY |
+| Cosmos Laundromat | 2015 | CC BY |
+| Agent 327: Operation Barbershop | 2017 | CC BY |
+| Spring | 2019 | CC BY 4.0 |
+| Coffee Run | 2020 | CC BY 4.0 |
+| Sprite Fright | 2021 | CC BY |
+| Charge | 2022 | CC BY |
+
+Atıf: (CC) Blender Foundation | studio.blender.org. Diğer içerikler ekibin orijinal projesinden gelmektedir.
+Yaş sınırları içerik incelenerek tarafımızca belirlenmiştir.
+
+Yönetici panelinden yeni içerik eklerken videonun YouTube veya Vimeo adresini girmek yeterlidir; afiş yüklenmezse
+YouTube kapak görseli otomatik kullanılır. Lisanslı içerik eklerken **Lisans**, **Yapımcı / atıf** ve **Kaynak** alanlarını doldurun.
+
 ## Arayüz
 
 Tek bir tasarım sistemi (`appMy/static/moviex/app.css` + `app.js`) kullanılır; Bootstrap/jQuery bağımlılığı yoktur.
@@ -41,7 +67,7 @@ Koyu tema, mobilde alt menü, yatay kaydırılan içerik satırları ve erişile
 ## Testler
 
 ```bash
-python manage.py test appUser appMy   # 49 test
+python manage.py test appUser appMy   # 56 test
 ```
 
 Her push'ta GitHub Actions testleri hem SQLite hem PostgreSQL üzerinde çalıştırır ve eksik migration olup olmadığını kontrol eder.

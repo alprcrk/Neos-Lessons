@@ -4,9 +4,9 @@
 {% block content %}
 {% play_url item profil.id as purl %}
 <section class="detail-hero">
-  <div class="detail-hero__bg">{% if item.image %}<img src="{{ item.image.url }}" alt="">{% endif %}</div>
+  <div class="detail-hero__bg">{% include 'part/_poster.html' with eager=True %}</div>
   <div class="detail-hero__inner">
-    <div class="detail-poster">{% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }} afişi">{% endif %}</div>
+    <div class="detail-poster{% if item.is_remote_poster %} detail-poster--wide{% endif %}">{% with alt=item.title|add:" afişi" %}{% include 'part/_poster.html' with eager=True %}{% endwith %}</div>
     <div>
       <div class="hero__eyebrow">{% if item.kind == 'film' %}<i class="fa-solid fa-film"></i>Film{% else %}<i class="fa-solid fa-tv"></i>Dizi · {{ episodes|length }} bölüm{% endif %}</div>
       <h1 class="detail-title">{{ item.title }}</h1>
@@ -32,6 +32,15 @@
         {% if item.writers %}<div><dt>Senarist</dt><dd>{{ item.writers }}</dd></div>{% endif %}
         {% if item.cast %}<div><dt>Oyuncular</dt><dd>{{ item.cast|split_people|join:", " }}</dd></div>{% endif %}
       </dl>
+      {% if item.license %}
+      <div class="license-box">
+        <i class="fa-brands fa-creative-commons"></i>
+        <div>
+          <strong>Açık lisanslı içerik · {{ item.license }}</strong>
+          <span>{{ item.credit|default:"" }}{% if item.source_url %} · <a class="link" href="{{ item.source_url }}" target="_blank" rel="noopener">Kaynak</a>{% endif %}</span>
+        </div>
+      </div>
+      {% endif %}
       {% if item.moviemaker.all %}
       <div class="markers" aria-label="İzleyici işaretçileri">{% for m in item.moviemaker.all %}{% if m.image %}<img src="{{ m.image.url }}" alt="{{ m.title }}" title="{{ m.title }}">{% else %}<span class="pill">{{ m.title }}</span>{% endif %}{% endfor %}</div>
       {% endif %}
@@ -111,7 +120,7 @@
 {% if item.fragman %}
 <dialog class="modal modal--video" id="trailer" aria-label="{{ item.title }} fragmanı">
   <button class="icon-btn" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
-  <video src="{{ item.fragman.url }}" controls playsinline preload="none" {% if item.image %}poster="{{ item.image.url }}"{% endif %}></video>
+  <video src="{{ item.fragman.url }}" controls playsinline preload="none" {% if item.poster_src %}poster="{{ item.poster_src }}"{% endif %}></video>
 </dialog>
 {% endif %}
 {% endblock %}

@@ -280,9 +280,25 @@
     wake();
   }
 
+  /* ---- YouTube kapakları: yüksek çözünürlüklü kapak yoksa (120px gri yer tutucu) standart kapağa geç ---- */
+  $$('img[data-alt-src]').forEach(img => {
+    const swap = () => {
+      if (img.dataset.swapped) return;
+      img.dataset.swapped = '1';
+      img.classList.add('is-letterbox');
+      img.src = img.dataset.altSrc;
+    };
+    const check = () => { if (img.naturalWidth && img.naturalWidth <= 120) swap(); };
+    if (img.complete) check(); else img.addEventListener('load', check);
+    img.addEventListener('error', () => { if (!img.dataset.swapped) swap(); });
+  });
+
   /* ---- Görsel yüklenemezse başlık göster ---- */
   $$('img[data-fallback]').forEach(img => {
-    const fail = () => { img.style.display = 'none'; img.parentElement.querySelector('.card__fallback')?.removeAttribute('hidden'); };
+    const fail = () => {
+      if (img.dataset.altSrc && !img.dataset.swapped) return;  // önce yedek kapak denenir
+      img.style.display = 'none'; img.parentElement.querySelector('.card__fallback')?.removeAttribute('hidden');
+    };
     if (img.complete && !img.naturalWidth) fail(); else img.addEventListener('error', fail);
   });
 })();

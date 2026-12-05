@@ -218,3 +218,72 @@ class ProgressAndRecommendationTests(CatalogFixture):
         self.client.get(reverse('WatchMovie', args=[self.profil.id, self.video.id]))  # Çılgın Aile (Komedi)
         resp = self.client.get(reverse('index', args=[self.profil.id]))
         self.assertEqual([i.title for i in resp.context['for_you']], ["Komik Film"])
+
+
+class OpenContentTests(CatalogFixture):
+    """Açık lisanslı (YouTube) içerik: afiş, lisans, oynatıcı."""
+
+    def setUp(self):
+        super().setUp()
+        self.yt_video = MoviesVideo.objects.create(title="Sintel", url="https://www.youtube.com/watch?v=eRsGyueVLvQ")
+        self.open_movie = Movie.objects.create(title="Sintel", yil=2010, url=self.yt_video, license="CC BY 3.0",
+                                               credit="(CC) Blender Foundation | studio.blender.org",
+                                               source_url="https://durian.blender.org/")
+        self.open_movie.moviemaker.add(self.yas13)
+
+    def test_youtube_id_parsing(self):
+        from .models import youtube_id
+        for url in ("https://www.youtube.com/watch?v=eRsGyueVLvQ", "https://youtu.be/eRsGyueVLvQ",
+                    "https://www.youtube.com/embed/eRsGyueVLvQ?rel=0", "https://www.youtube.com/watch?list=x&v=eRsGyueVLvQ"):
+            self.assertEqual(youtube_id(url), "eRsGyueVLvQ", url)
+        self.assertIsNone(youtube_id("https://vimeo.com/834569121"))
+        self.assertIsNone(youtube_id(None))
+
+    def test_poster_falls_back_to_youtube_thumbnail(self):
+        m = self.open_movie
+        self.assertEqual(m.poster_src, "https://i.ytimg.com/vi/eRsGyueVLvQ/maxresdefault.jpg")
+        self.assertEqual(m.poster_fallback, "https://i.ytimg.com/vi/eRsGyueVLvQ/hqdefault.jpg")
+        self.assertTrue(m.is_remote_poster)
+        m.poster_url = "https://example.com/afis.jpg"
+        self.assertEqual((m.poster_src, m.poster_fallback), ("https://example.com/afis.jpg", ""))
+        self.assertEqual(self.family.poster_src, "")  # görseli ve YouTube videosu olmayan
+
+    def test_series_poster_uses_first_episode(self):
+        ep = SeriesVideo.objects.create(title="x", url="https://www.youtube.com/watch?v=Z4C82eyhwgU", sezon="1", bölüm="0")
+        self.series.url.add(ep)
+        self.series.image = ""
+        self.assertEqual(self.series.youtube_id, "Z4C82eyhwgU")
+
+    def test_detail_shows_license_and_youtube_watch_page(self):
+        resp = self.client.get(reverse('ContentDetail', args=[self.profil.id, self.open_movie.id]))
+        self.assertContains(resp, "Açık lisanslı içerik · CC BY 3.0")
+        self.assertContains(resp, 'https://durian.blender.org/')
+        self.assertContains(resp, 'i.ytimg.com/vi/eRsGyueVLvQ/maxresdefault.jpg')
+        resp = self.client.get(reverse('WatchMovie', args=[self.profil.id, self.yt_video.id]))
+        self.assertEqual(resp.context['yt_id'], "eRsGyueVLvQ")
+        self.assertContains(resp, 'youtube-nocookie.com/embed/eRsGyueVLvQ?enablejsapi=1')
+        self.assertContains(resp, 'youtube.com/iframe_api')
+
+    def test_youtube_resume_uses_start_param(self):
+        self.client.get(reverse('WatchMovie', args=[self.profil.id, self.yt_video.id]))
+        self.client.post(reverse('save_progress', args=[self.profil.id]),
+                         {'kind': 'film', 'id': self.yt_video.id, 'position': 321, 'duration': 888})
+        resp = self.client.get(reverse('WatchMovie', args=[self.profil.id, self.yt_video.id]))
+        self.assertContains(resp, 'start=321')
+
+    def test_featured_mixes_trailer_and_open_content(self):
+        from . import catalog
+        self.family.fragman = "fragman.mp4"
+        self.family.save()
+        titles = [i.title for i in catalog.featured(self.profil)]
+        self.assertEqual(titles, ["Çılgın Aile", "Sintel"])
+
+
+class DemoFixtureTests(TestCase):
+    def test_demo_fixture_loads_open_catalog(self):
+        from django.core.management import call_command
+        call_command('loaddata', 'demo_data.json', verbosity=0)
+        self.assertEqual(Movie.objects.exclude(license='').count(), 10)
+        caminandes = Series.objects.get(title="Caminandes")
+        self.assertEqual([e.bölüm for e in caminandes.episodes()], ['1', '2', '3'])
+        self.assertTrue(all(m.youtube_id for m in Movie.objects.exclude(license='')))

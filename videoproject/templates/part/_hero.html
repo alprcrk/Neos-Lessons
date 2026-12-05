@@ -5,8 +5,8 @@
   <div class="hero__slide {% if forloop.first %}is-active{% endif %}">
     <div class="hero__media">
       {% if item.fragman %}
-        <video src="{{ item.fragman.url }}#t=6" data-start="6" {% if item.image %}poster="{{ item.image.url }}"{% endif %} muted loop playsinline preload="{% if forloop.first %}metadata{% else %}none{% endif %}" {% if forloop.first %}autoplay{% endif %}></video>
-      {% elif item.image %}<img src="{{ item.image.url }}" alt="">{% endif %}
+        <video src="{{ item.fragman.url }}#t=6" data-start="6" {% if item.poster_src %}poster="{{ item.poster_src }}"{% endif %} muted loop playsinline preload="{% if forloop.first %}metadata{% else %}none{% endif %}" {% if forloop.first %}autoplay{% endif %}></video>
+      {% else %}{% include 'part/_poster.html' with eager=forloop.first %}{% endif %}
     </div>
     <div class="hero__content">
       <div class="hero__eyebrow"><i class="fa-solid fa-fire"></i>{% if item.kind == 'film' %}Film{% else %}Dizi{% endif %} · Öne çıkan</div>

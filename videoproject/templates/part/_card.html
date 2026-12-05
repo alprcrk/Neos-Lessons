@@ -1,8 +1,8 @@
 {% load moviex %}{% detail_url item profil.id as durl %}
 <article class="card">
   <a href="{{ durl }}" class="card__poster" aria-label="{{ item.title }}">
-    {% if item.image %}<img src="{{ item.image.url }}" alt="" loading="lazy" data-fallback>{% endif %}
-    <span class="card__fallback" {% if item.image %}hidden{% endif %}>{{ item.title }}</span>
+    {% include 'part/_poster.html' %}
+    <span class="card__fallback" {% if item.poster_src %}hidden{% endif %}>{{ item.title }}</span>
     <span class="card__badges">
       <span class="card__type">{% if item.kind == 'film' %}Film{% else %}Dizi{% endif %}</span>
       {% if item.rating %}<span class="card__rating"><i class="fa-solid fa-star"></i>{{ item.rating|floatformat:1 }}</span>{% endif %}

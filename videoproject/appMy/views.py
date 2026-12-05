@@ -13,7 +13,7 @@ from appCategory.models import Subcategory
 from appUser.models import Mylist, Profil, WatchHistory
 from appUser.utils import get_own_profil, subscription_required
 from . import catalog
-from .models import CanlıVideo, Comment, ContactMessage, Movie, MoviesVideo, Series, SeriesVideo
+from .models import CanlıVideo, Comment, ContactMessage, Movie, MoviesVideo, Series, SeriesVideo, youtube_id
 
 from appUser import signals  # noqa: F401  (sinyallerin yüklenmesi için)
 
@@ -67,7 +67,7 @@ def _guard_age(request, profil, item):
 def indexPage(request):
     if request.user.is_authenticated:
         return redirect('ProfileUser')
-    posters = [i for i in catalog.newest(None) if i.image][:12]
+    posters = [i for i in catalog.newest(None) if i.poster_src][:12]
     return render(request, 'index.html', {'posters': posters})
 
 
@@ -164,7 +164,7 @@ def _browse(request, profil, kind):
         genres=genres,
         active_genre=active_genre,
         sort=sort,
-        hero=[i for i in items if i.fragman][:1],
+        hero=[i for i in items if i.fragman or i.youtube_id][:1],
     )
 
 
@@ -368,6 +368,7 @@ def WatchMovie(request, mid, pid):
         'resume_at': history.resume_at if history else 0,
         'progress_url': reverse('save_progress', args=[profil.id]),
         'progress_kind': 'film', 'progress_id': video.id,
+        'yt_id': youtube_id(video.url),
         'back_url': reverse('ContentDetail', args=[profil.id, movie.id]) if movie else reverse('index', args=[profil.id]),
     })
 
@@ -404,6 +405,7 @@ def WatchSeries(request, mid, pid):
         'prev_ep': prev_ep, 'next_ep': next_ep, 'resume_at': resume_at,
         'progress_url': reverse('save_progress', args=[profil.id]),
         'progress_kind': 'dizi', 'progress_id': video.id,
+        'yt_id': youtube_id(video.url),
         'back_url': reverse('SeriesDetail', args=[profil.id, series.id]) if series else reverse('index', args=[profil.id]),
     })
 

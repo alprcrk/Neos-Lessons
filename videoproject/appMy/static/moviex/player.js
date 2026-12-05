@@ -1,15 +1,13 @@
-/* İzleme ilerlemesi: Vimeo oynatıcısından saniyeyi kaydeder, kaldığı yerden başlatır,
-   dizide bölüm bitince sonraki bölüme geri sayım gösterir. */
+/* İzleme ilerlemesi: oynatıcıdan saniyeyi kaydeder, kaldığı yerden başlatır,
+   dizide bölüm bitince sonraki bölüme geri sayım gösterir.
+   Vimeo (player.js) ve YouTube (IFrame API) oynatıcılarını destekler. */
 (function () {
   'use strict';
   const box = document.getElementById('player');
-  const iframe = box && box.querySelector('iframe');
-  if (!box || !iframe || !window.Vimeo || !box.dataset.progressUrl) return;
-
-  const player = new Vimeo.Player(iframe);
+  if (!box || !box.dataset.progressUrl) return;
   const resume = Number(box.dataset.resume || 0);
   const csrf = (document.querySelector('input[name=csrfmiddlewaretoken]') || {}).value || '';
-  let lastSent = -1, duration = 0, lastPos = 0;
+  let lastSent = -1, duration = 0, lastPos = 0, tick = 0;
 
   // İstekler sırayla gönderilir; eski bir istek yenisinin üzerine yazamaz
   let chain = Promise.resolve();
@@ -29,37 +27,73 @@
     })).catch(() => {});
   }
 
-  player.getDuration().then(d => { duration = d; }).catch(() => {});
-  if (resume > 0) {
-    player.setCurrentTime(resume).catch(() => {});
-    const note = document.getElementById('resume-note');
-    if (note) setTimeout(() => note.remove(), 5000);
+  // Oynatıcıdan bağımsız olaylar
+  const events = {
+    time(seconds, total) {
+      if (total) duration = total;
+      lastPos = seconds;
+      if (Date.now() - tick > 10000) { tick = Date.now(); send(seconds); }
+    },
+    pause(seconds) { lastPos = seconds; send(seconds); },
+    ended() {
+      lastPos = duration;
+      send(duration);
+      const next = box.dataset.next;
+      const panel = document.getElementById('up-next');
+      if (!next || !panel) return;
+      let left = 8;
+      const count = document.getElementById('up-next-count');
+      document.getElementById('up-next-go').href = next;
+      panel.hidden = false;
+      const timer = setInterval(() => {
+        left -= 1; count.textContent = left;
+        if (left <= 0) { clearInterval(timer); location.href = next; }
+      }, 1000);
+      document.getElementById('up-next-cancel').onclick = () => { clearInterval(timer); panel.hidden = true; };
+    },
+  };
+  window.addEventListener('pagehide', () => { if (lastPos) send(lastPos, true); });
+  const note = document.getElementById('resume-note');
+  if (note) setTimeout(() => note.remove(), 5000);
+
+  /* ---- YouTube ---- */
+  const yt = document.getElementById('yt-player');
+  if (yt) {
+    let poll;
+    const start = () => {
+      const player = new YT.Player('yt-player', {
+        events: {
+          onReady: () => { duration = player.getDuration() || 0; },
+          onStateChange: e => {
+            clearInterval(poll);
+            if (e.data === YT.PlayerState.PLAYING) {
+              duration = player.getDuration() || duration;
+              poll = setInterval(() => events.time(player.getCurrentTime(), player.getDuration()), 1000);
+            } else if (e.data === YT.PlayerState.PAUSED) {
+              events.pause(player.getCurrentTime());
+            } else if (e.data === YT.PlayerState.ENDED) {
+              events.ended();
+            }
+          },
+        },
+      });
+    };
+    if (window.YT && window.YT.Player) start();
+    else {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); start(); };
+    }
+    return;
   }
 
-  let tick = 0;
-  player.on('timeupdate', data => {
-    duration = data.duration || duration;
-    lastPos = data.seconds;
-    if (Date.now() - tick > 10000) { tick = Date.now(); send(data.seconds); }
-  });
-  player.on('pause', data => { lastPos = data.seconds; send(data.seconds); });
-  player.on('seeked', data => { lastPos = data.seconds; send(data.seconds); });
-  window.addEventListener('pagehide', () => { if (lastPos) send(lastPos, true); });
-
-  player.on('ended', () => {
-    lastPos = duration;
-    send(duration);
-    const next = box.dataset.next;
-    const panel = document.getElementById('up-next');
-    if (!next || !panel) return;
-    let left = 8;
-    const count = document.getElementById('up-next-count');
-    document.getElementById('up-next-go').href = next;
-    panel.hidden = false;
-    const timer = setInterval(() => {
-      left -= 1; count.textContent = left;
-      if (left <= 0) { clearInterval(timer); location.href = next; }
-    }, 1000);
-    document.getElementById('up-next-cancel').onclick = () => { clearInterval(timer); panel.hidden = true; };
-  });
+  /* ---- Vimeo ---- */
+  const iframe = box.querySelector('iframe');
+  if (!iframe || !window.Vimeo) return;
+  const player = new Vimeo.Player(iframe);
+  player.getDuration().then(d => { duration = d; }).catch(() => {});
+  if (resume > 0) player.setCurrentTime(resume).catch(() => {});
+  player.on('timeupdate', data => events.time(data.seconds, data.duration));
+  player.on('pause', data => events.pause(data.seconds));
+  player.on('seeked', data => events.pause(data.seconds));
+  player.on('ended', () => events.ended());
 })();

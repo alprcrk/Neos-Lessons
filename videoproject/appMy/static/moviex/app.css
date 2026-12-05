@@ -527,3 +527,17 @@ dialog.modal--video .icon-btn { position: absolute; top: 10px; right: 10px; z-in
 .up-next { position: absolute; right: 20px; bottom: 90px; z-index: 3; display: grid; gap: 10px; padding: 16px 18px; border-radius: 14px; background: rgba(16, 20, 27, .95); border: 1px solid var(--line-2); box-shadow: var(--shadow); }
 .up-next p { margin: 0; }
 .resume-note { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgba(16, 20, 27, .9); font-size: 14px; }
+
+/* ---------- Açık lisanslı içerik ---------- */
+.license-box { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); max-width: 620px; font-size: 13px; }
+.license-box .fa-creative-commons { font-size: 22px; color: var(--text); margin-top: 1px; }
+.license-box strong { display: block; font-size: 14px; }
+.license-box span { color: var(--muted); }
+/* YouTube standart kapağındaki siyah bantlar dikey afişte kırpılır */
+.card__poster img.is-letterbox, .detail-poster img.is-letterbox { transform: scale(1.34); }
+.detail-poster--wide { aspect-ratio: 16 / 9; width: 380px; }
+.detail-hero__inner:has(.detail-poster--wide) { grid-template-columns: 380px 1fr; }
+@media (max-width: 760px) {
+  .detail-poster--wide { width: 100%; max-width: 360px; }
+  .detail-hero__inner:has(.detail-poster--wide) { grid-template-columns: 1fr; }
+}
