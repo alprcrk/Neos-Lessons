@@ -1,0 +1,51 @@
+{% load moviex %}{% load static %}{% url 'index' profil.id as home_url %}{% url 'Filmindex' profil.id as film_url %}{% url 'Dizindex' profil.id as dizi_url %}{% url 'AddList' profil.id as list_url %}
+<header class="nav">
+  <a class="nav__logo" href="{{ home_url }}" aria-label="Moviex ana sayfa"><img src="{% static 'img/header-footer-img/Group 54.png' %}" alt="Moviex" width="148" height="40"></a>
+  <nav class="nav__links" aria-label="Ana menü">
+    <a href="{{ home_url }}" class="{% if request.path == home_url %}is-active{% endif %}">Ana sayfa</a>
+    <a href="{{ film_url }}" class="{% if request.path == film_url %}is-active{% endif %}">Filmler</a>
+    <a href="{{ dizi_url }}" class="{% if request.path == dizi_url %}is-active{% endif %}">Diziler</a>
+    <a href="{{ list_url }}" class="{% if request.path == list_url %}is-active{% endif %}">Listem</a>
+  </nav>
+  <div class="nav__right">
+    <form class="search" role="search" action="{% url 'searchMovies' profil.id %}" method="get" data-search="{% url 'search_suggest' profil.id %}">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <label class="sr-only" for="nav-q">Ara</label>
+      <input class="search__input" id="nav-q" name="q" value="{{ q|default:'' }}" placeholder="Film, dizi, oyuncu ara" autocomplete="off">
+      <div class="suggest" role="listbox"></div>
+    </form>
+
+    <div class="dropdown" data-dropdown data-seen="mx-notif-{{ request.user.id }}" data-latest="{{ nav_notifications.0.id|default:'' }}">
+      <button class="icon-btn" type="button" data-dropdown-toggle aria-label="Bildirimler" aria-expanded="false" style="position:relative"><i class="fa-solid fa-bell"></i></button>
+      <div class="dropdown__menu" style="width:320px">
+        <div class="dropdown__title">Bildirimler</div>
+        {% for n in nav_notifications %}
+          <div class="notif"><strong>{{ n.name }}</strong><p>{{ n.description }}</p>{% if n.created_at %}<time>{{ n.created_at|date:"d M Y" }}</time>{% endif %}</div>
+        {% empty %}
+          <div class="notif"><p>Yeni bildirimin yok.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="dropdown" data-dropdown>
+      <button class="nav__profile" type="button" data-dropdown-toggle aria-label="Profil menüsü" aria-expanded="false">
+        <img class="nav__avatar" src="{{ profil.image|img_url }}" alt="">
+        <i class="fa-solid fa-chevron-down"></i>
+      </button>
+      <div class="dropdown__menu">
+        <div class="dropdown__title">{{ profil.name }}</div>
+        {% for p in nav_profiles %}{% if p.id != profil.id %}
+          <a href="{% url 'index' p.id %}"><img src="{{ p.image|img_url }}" alt="">{{ p.name }}</a>
+        {% endif %}{% endfor %}
+        <a href="{% url 'ProfileUser' %}"><i class="fa-solid fa-users"></i>Profilleri yönet</a>
+        <hr>
+        <a href="{% url 'ProfileEdit' profil.id %}"><i class="fa-solid fa-user-pen"></i>Profil ayarları</a>
+        <a href="{% url 'Account' profil.id %}"><i class="fa-solid fa-gear"></i>Hesap</a>
+        <a href="{{ list_url }}"><i class="fa-solid fa-bookmark"></i>Listem</a>
+        <a href="{% url 'SssPagewithpid' profil.id %}"><i class="fa-solid fa-circle-question"></i>Yardım</a>
+        <hr>
+        <a href="{% url 'LogoutUser' %}"><i class="fa-solid fa-arrow-right-from-bracket"></i>Çıkış yap</a>
+      </div>
+    </div>
+  </div>
+</header>

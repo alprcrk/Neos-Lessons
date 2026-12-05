@@ -42,8 +42,21 @@ class MovieMaker(models.Model):
     text = models.TextField(("Açıklaması"),max_length=250,blank=True,null=True)
     image = models.ImageField(("Sembol"), upload_to=None,blank=True,null=True)
 
+    AGE_MARKERS = {'genelizleyici': 0, '7+': 7, '13+': 13, '18+': 18}
+
+    class Meta:
+        verbose_name = "İzleyici işaretçisi"
+        verbose_name_plural = "İzleyici işaretçileri"
+
+    @property
+    def age(self):
+        """Yaş sınırı işaretçisiyse yaşı (0/7/13/18), değilse None döner."""
+        key = (self.title or '').replace(' ', '').lower().replace('i̇', 'i')
+        return self.AGE_MARKERS.get(key)
+
     def __str__(self):
-        return self.title     
+        return self.title or ''
+
 # FİLM CLASS
 class Movie(models.Model):
     user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.CASCADE, null=True)
@@ -60,13 +73,20 @@ class Movie(models.Model):
     moviemaker = models.ManyToManyField(MovieMaker, verbose_name=("İzleyici İşaretçileri"))
     fragman = models.FileField(("Frgaman"), upload_to=None, max_length=100, null=True)
     url = models.ForeignKey(MoviesVideo, verbose_name=("Film"), on_delete=models.CASCADE, null=True)
-    
-    def save(self, *args, **kwargs):
-        super(Movie, self).save(*args, **kwargs)
-        
+    duration = models.PositiveSmallIntegerField(("Süre (dk)"), blank=True, null=True)
+
+    kind = 'film'
+
+    class Meta:
+        verbose_name = "Film"
+        verbose_name_plural = "Filmler"
+
+    @property
+    def release_year(self):
+        return self.yil
 
     def __str__(self):
-        return self.title 
+        return self.title
 
 # ********************
 # DİZİ CLASS
@@ -86,9 +106,30 @@ class Series(models.Model):
     fragman = models.FileField(("Frgaman"), upload_to=None, max_length=100,null=True)
     url = models.ManyToManyField(SeriesVideo, verbose_name=("Dizi"))
 
+    kind = 'dizi'
+
+    class Meta:
+        verbose_name = "Dizi"
+        verbose_name_plural = "Diziler"
+
     def save(self, *args, **kwargs):
         self.slug = slugify(self.title)
         super(Series, self).save(*args, **kwargs)
+
+    @property
+    def release_year(self):
+        return self.year
+
+    def episodes(self):
+        """Bölümleri sezon/bölüm numarasına göre (sayısal) sıralı döndürür."""
+        def key(ep):
+            def num(v):
+                try:
+                    return int(v)
+                except (TypeError, ValueError):
+                    return 0
+            return (num(ep.sezon), num(ep.bölüm), ep.id)
+        return sorted(self.url.all(), key=key)
 
     def __str__(self):
         return self.title
@@ -104,7 +145,31 @@ class Comment(models.Model):
 
     class Meta:
         ordering = ['-date_now']
+        verbose_name = "Yorum"
+        verbose_name_plural = "Yorumlar"
+
+    def __str__(self):
+        return f"{self.user} - {self.movie or self.series}"
 
 
 
 
+
+
+class ContactMessage(models.Model):
+    """İletişim formundan gelen mesajlar; admin panelinden okunur."""
+    user = models.ForeignKey(User, verbose_name=("Kullanıcı"), on_delete=models.SET_NULL, null=True, blank=True)
+    name = models.CharField(("Ad Soyad"), max_length=80)
+    email = models.EmailField(("E-posta"))
+    subject = models.CharField(("Konu"), max_length=120)
+    message = models.TextField(("Mesaj"), max_length=2000)
+    created_at = models.DateTimeField(("Tarih"), auto_now_add=True)
+    is_read = models.BooleanField(("Okundu"), default=False)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "İletişim mesajı"
+        verbose_name_plural = "İletişim mesajları"
+
+    def __str__(self):
+        return f"{self.name} - {self.subject}"

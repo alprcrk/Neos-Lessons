@@ -1,23 +1,14 @@
-{% extends 'base.html' %}
-{% load static %}
-
-
-
-{% block nonheader %}
-    <form method='POST' style="height: 62vh;">
-        {% csrf_token %}
-        <div class="container-fluid my-5 pt-5">
-            <h2 class="mb-3 text-center text-light">Lütfen kayıt olurken girmiş olduğunuz E-Posta adresinizi giriniz.</h2>
-            <div class="row d-flex justify-content-center">
-                <div class="col-5 mt-5">
-                    <input type="email" name="email" class="form-control p-3" placeholder="E-Posta Adresinizi Giriniz" required>
-                    <div class="d-flex justify-content-end">
-                        <button type="submit" class="btn btn-outline-light d-inline-block my-5 me-3">Gönder</button>
-                        <a href="{% url 'LoginUser' %}" class="btn btn-outline-light d-inline-block my-5">İptal</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </form>
-{% endblock nonheader %}
-    
+{% extends 'part/_auth_base.html' %}
+{% block title %}Şifremi unuttum · Moviex{% endblock %}
+{% block auth %}
+<div class="auth-card">
+  <h1>Şifreni mi unuttun?</h1>
+  <p class="lead">Hesabına kayıtlı e-postayı yaz, sana şifre sıfırlama bağlantısı gönderelim.</p>
+  <form method="post" class="stack">
+    {% csrf_token %}
+    <div class="field"><label for="email">E-posta</label><input class="input" type="email" id="email" name="email" autocomplete="email" required autofocus></div>
+    <button class="btn btn-primary btn-lg btn-block" type="submit">Bağlantı gönder</button>
+  </form>
+  <p class="auth-foot"><a class="link" href="{% url 'LoginUser' %}"><i class="fa-solid fa-arrow-left"></i> Girişe dön</a></p>
+</div>
+{% endblock %}

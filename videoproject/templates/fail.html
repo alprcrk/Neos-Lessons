@@ -1,12 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title> İşlem Başarısız </title>
-</head>
-<body>
-
- {{ failure }}
-
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Ödeme başarısız · Moviex{% endblock %}
+{% block content %}
+<div class="container page"><div class="result panel">
+  <div class="result__icon result__icon--fail"><i class="fa-solid fa-xmark"></i></div>
+  <h1 style="font-size:26px">Ödeme tamamlanamadı</h1>
+  <p class="muted">Kartından ücret çekilmedi. Bilgilerini kontrol edip tekrar deneyebilirsin.</p>
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary" href="{% url 'Abonelik' %}">Tekrar dene</a><a class="btn btn-outline" href="{% url 'ContactUs' %}">Destek al</a></div>
+</div></div>
+{% endblock %}

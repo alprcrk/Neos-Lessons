@@ -1,0 +1,8 @@
+{% url 'index' profil.id as home_url %}{% url 'Filmindex' profil.id as film_url %}{% url 'Dizindex' profil.id as dizi_url %}{% url 'AddList' profil.id as list_url %}{% url 'searchMovies' profil.id as search_url %}
+<nav class="tabbar" aria-label="Alt menü">
+  <a href="{{ home_url }}" class="{% if request.path == home_url %}is-active{% endif %}"><i class="fa-solid fa-house"></i>Ana sayfa</a>
+  <a href="{{ film_url }}" class="{% if request.path == film_url %}is-active{% endif %}"><i class="fa-solid fa-film"></i>Filmler</a>
+  <a href="{{ dizi_url }}" class="{% if request.path == dizi_url %}is-active{% endif %}"><i class="fa-solid fa-tv"></i>Diziler</a>
+  <a href="{{ search_url }}?q=" class="{% if request.path == search_url %}is-active{% endif %}" data-mobile-search><i class="fa-solid fa-magnifying-glass"></i>Ara</a>
+  <a href="{{ list_url }}" class="{% if request.path == list_url %}is-active{% endif %}"><i class="fa-solid fa-bookmark"></i>Listem</a>
+</nav>

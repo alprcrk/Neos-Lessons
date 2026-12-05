@@ -191,10 +191,11 @@ class SecurityTests(TestCase):
         self.assertRedirects(resp, reverse('LoginUser'), fetch_redirect_response=False)
 
     # --- Diğer ----------------------------------------------------------------
-    def test_empty_search_redirects_instead_of_crashing(self):
+    def test_empty_search_shows_search_page(self):
         self.client.force_login(self.alice)
         resp = self.client.get(reverse('searchMovies', args=[self.alice_profil.id]) + '?q=')
-        self.assertRedirects(resp, reverse('index', args=[self.alice_profil.id]), fetch_redirect_response=False)
+        self.assertEqual(resp.status_code, 200)
+        self.assertContains(resp, "Ne izlemek istersin?")
 
     def test_comment_and_rating(self):
         self.client.force_login(self.alice)

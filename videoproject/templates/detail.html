@@ -1,0 +1,117 @@
+{% extends 'base.html' %}{% load moviex %}
+{% block title %}{{ item.title }} · Moviex{% endblock %}
+{% block description %}{{ item.text|truncatechars:150 }}{% endblock %}
+{% block content %}
+{% play_url item profil.id as purl %}
+<section class="detail-hero">
+  <div class="detail-hero__bg">{% if item.image %}<img src="{{ item.image.url }}" alt="">{% endif %}</div>
+  <div class="detail-hero__inner">
+    <div class="detail-poster">{% if item.image %}<img src="{{ item.image.url }}" alt="{{ item.title }} afişi">{% endif %}</div>
+    <div>
+      <div class="hero__eyebrow">{% if item.kind == 'film' %}<i class="fa-solid fa-film"></i>Film{% else %}<i class="fa-solid fa-tv"></i>Dizi · {{ episodes|length }} bölüm{% endif %}</div>
+      <h1 class="detail-title">{{ item.title }}</h1>
+      <div class="meta">
+        {% if rating %}<span><i class="fa-solid fa-star"></i> <strong>{{ rating }}</strong> ({{ comments|length }})</span>{% endif %}
+        <span>{{ item.release_year }}</span>
+        {% with a=item|age_label %}{% if a %}<span class="pill pill--age">{{ a }}</span>{% endif %}{% endwith %}
+        {% if item.duration %}<span><i class="fa-regular fa-clock"></i> {{ item.duration|fmt_duration }}</span>{% endif %}
+        {% for g in item.subcategory.all %}<span class="pill">{{ g.title }}</span>{% endfor %}
+      </div>
+      {% if item.text %}<p class="detail-desc">{{ item.text }}</p>{% endif %}
+      <div class="detail-actions">
+        {% if last_watch and last_watch.episode %}
+          <a class="btn btn-primary btn-lg" href="{% url 'WatchSeries' profil.id last_watch.episode.id %}"><i class="fa-solid fa-play"></i>Devam et · S{{ last_watch.episode.sezon }}B{{ last_watch.episode.bölüm }}</a>
+        {% elif purl %}
+          <a class="btn btn-primary btn-lg" href="{{ purl }}"><i class="fa-solid fa-play"></i>{% if last_watch %}Tekrar izle{% else %}İzle{% endif %}</a>
+        {% endif %}
+        {% if item.fragman %}<button class="btn btn-ghost btn-lg" type="button" data-open="trailer"><i class="fa-solid fa-clapperboard"></i>Fragman</button>{% endif %}
+        {% include 'part/_list_button.html' %}
+      </div>
+      <dl class="facts">
+        {% if item.director %}<div><dt>Yönetmen</dt><dd>{{ item.director }}</dd></div>{% endif %}
+        {% if item.writers %}<div><dt>Senarist</dt><dd>{{ item.writers }}</dd></div>{% endif %}
+        {% if item.cast %}<div><dt>Oyuncular</dt><dd>{{ item.cast|split_people|join:", " }}</dd></div>{% endif %}
+      </dl>
+      {% if item.moviemaker.all %}
+      <div class="markers" aria-label="İzleyici işaretçileri">{% for m in item.moviemaker.all %}{% if m.image %}<img src="{{ m.image.url }}" alt="{{ m.title }}" title="{{ m.title }}">{% else %}<span class="pill">{{ m.title }}</span>{% endif %}{% endfor %}</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="container" style="padding-bottom:20px">
+  {% if item.kind == 'dizi' %}
+  <section class="panel" id="bolumler">
+    <h2 class="panel__title"><i class="fa-solid fa-list-ol"></i>Bölümler</h2>
+    {% for season, eps in seasons.items %}
+      <h3 class="muted" style="font-size:14px;font-weight:600;margin:{% if not forloop.first %}18px{% else %}0{% endif %} 0 10px">{{ season }}. Sezon</h3>
+      <div class="episodes">
+        {% for ep in eps %}
+        <a class="episode {% if last_watch.episode_id == ep.id %}is-current{% endif %}" href="{% url 'WatchSeries' profil.id ep.id %}">
+          <span class="episode__no">{{ ep.bölüm }}</span>
+          <span><strong>{{ item.title }} · {{ ep.bölüm }}. Bölüm</strong><br><small class="muted">{% if last_watch.episode_id == ep.id %}Kaldığın bölüm{% else %}Sezon {{ ep.sezon }}{% endif %}</small></span>
+          <span class="icon-btn"><i class="fa-solid fa-play"></i></span>
+        </a>
+        {% endfor %}
+      </div>
+    {% empty %}<p class="muted">Bu diziye henüz bölüm eklenmedi.</p>{% endfor %}
+  </section>
+  {% endif %}
+
+  <section class="panel" id="yorumlar">
+    <h2 class="panel__title"><i class="fa-solid fa-comments"></i>Puanlar ve yorumlar</h2>
+    <div class="reviews">
+      <div>
+        <div class="score">
+          <div class="score__value">{{ rating|default:"–" }}</div>
+          <div class="stars" aria-label="5 üzerinden {{ rating|default:0 }}">{% for i in "12345" %}<i class="fa-solid fa-star {% if forloop.counter > rating_stars %}is-off{% endif %}"></i>{% endfor %}</div>
+          <div class="muted" style="font-size:13px">{{ comments|length }} değerlendirme</div>
+          <div class="dist">{% for star, count, pct in distribution %}<div class="dist__row"><span>{{ star }}★</span><span class="dist__bar"><i style="width:{{ pct }}%"></i></span><span>{{ count }}</span></div>{% endfor %}</div>
+        </div>
+      </div>
+      <div>
+        <form method="post" class="stack" style="margin-bottom:10px">
+          {% csrf_token %}
+          <div class="field">
+            <span class="label">Puanın</span>
+            <div class="star-input">
+              {% for i in "54321" %}<input type="radio" name="star" id="star-{{ i }}" value="{{ i }}" required><label for="star-{{ i }}" title="{{ i }} yıldız"><i class="fa-solid fa-star"></i></label>{% endfor %}
+            </div>
+          </div>
+          <div class="field"><label for="comment-text">Yorumun</label><textarea class="textarea" id="comment-text" name="text" maxlength="800" required placeholder="{{ item.title }} hakkında ne düşünüyorsun?"></textarea></div>
+          <button class="btn btn-primary" type="submit" name="submit" value="comment"><i class="fa-solid fa-paper-plane"></i>Gönder</button>
+        </form>
+        <div>
+          {% for c in comments %}
+          <div class="comment">
+            <div class="comment__avatar">{{ c.user.first_name|default:c.user.username|first|upper }}</div>
+            <div>
+              <div class="comment__head">
+                <strong>{{ c.user.first_name|default:c.user.username }}</strong>
+                <span class="stars" style="font-size:12px">{% for i in "12345" %}<i class="fa-solid fa-star {% if forloop.counter > c.star %}is-off{% endif %}"></i>{% endfor %}</span>
+                <time datetime="{{ c.date_now|date:'c' }}">{{ c.date_now|date:"d M Y" }}</time>
+                {% if c.user_id == request.user.id %}
+                <form method="post" action="{% url 'comment_delete' c.id %}" data-confirm="Yorumun silinecek." style="margin-left:auto">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}#yorumlar"><button class="comment__delete" type="submit"><i class="fa-solid fa-trash"></i> Sil</button></form>
+                {% endif %}
+              </div>
+              <p class="comment__text">{{ c.text }}</p>
+            </div>
+          </div>
+          {% empty %}
+          <p class="muted">Henüz yorum yok. İlk yorumu sen yaz!</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+{% if similar %}{% include 'part/_rail.html' with rail_title='Benzer içerikler' rail_items=similar %}{% endif %}
+
+{% if item.fragman %}
+<dialog class="modal modal--video" id="trailer" aria-label="{{ item.title }} fragmanı">
+  <button class="icon-btn" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
+  <video src="{{ item.fragman.url }}" controls playsinline preload="none" {% if item.image %}poster="{{ item.image.url }}"{% endif %}></video>
+</dialog>
+{% endif %}
+{% endblock %}

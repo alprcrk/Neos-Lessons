@@ -1,0 +1,10 @@
+{% load moviex %}{% with on=item|in_list:list_keys %}
+<form method="post" action="{% url 'toggle_mylist' profil.id item.kind item.id %}" data-list-toggle {% if remove_card %}data-remove-card{% endif %} style="display:contents">
+  {% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if small %}
+  <button type="submit" class="icon-btn {% if on %}is-active{% endif %}" aria-pressed="{% if on %}true{% else %}false{% endif %}" title="{% if on %}Listemden çıkar{% else %}Listeme ekle{% endif %}"><i class="fa-solid {% if on %}fa-check{% else %}fa-plus{% endif %}"></i></button>
+  {% else %}
+  <button type="submit" class="btn btn-ghost {% if on %}is-active{% endif %}" aria-pressed="{% if on %}true{% else %}false{% endif %}"><i class="fa-solid {% if on %}fa-check{% else %}fa-plus{% endif %}"></i><span data-label>{% if on %}Listemde{% else %}Listeme ekle{% endif %}</span></button>
+  {% endif %}
+</form>
+{% endwith %}

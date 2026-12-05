@@ -1,0 +1,28 @@
+{% load embed_video_tags %}<!DOCTYPE html>
+{% load static %}
+<html lang="tr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if item %}{{ item.title }}{% else %}{{ video.title }}{% endif %}{% if episode %} · S{{ episode.sezon }}B{{ episode.bölüm }}{% endif %} · Moviex</title>
+  <link rel="icon" type="image/png" href="{% static 'img/header-footer-img/Group_55.png' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{% static 'moviex/app.css' %}">
+</head>
+<body>
+  <div class="watch">
+    <div class="watch__bar">
+      <a class="icon-btn" href="{{ back_url }}" aria-label="Geri dön"><i class="fa-solid fa-arrow-left"></i></a>
+      <div>
+        <h1>{% if item %}{{ item.title }}{% else %}{{ video.title }}{% endif %}</h1>
+        {% if episode %}<small>Sezon {{ episode.sezon }} · Bölüm {{ episode.bölüm }}</small>{% endif %}
+      </div>
+      <span class="spacer"></span>
+      {% if prev_ep %}<a class="btn btn-sm btn-ghost" href="{% url 'WatchSeries' profil.id prev_ep.id %}"><i class="fa-solid fa-backward-step"></i><span class="hide-sm">Önceki</span></a>{% endif %}
+      {% if next_ep %}<a class="btn btn-sm btn-primary" href="{% url 'WatchSeries' profil.id next_ep.id %}">Sonraki bölüm<i class="fa-solid fa-forward-step"></i></a>{% endif %}
+    </div>
+    <div class="watch__player">{% video video.url '100% x 100%' %}</div>
+  </div>
+  <script src="{% static 'moviex/app.js' %}" defer></script>
+</body>
+</html>

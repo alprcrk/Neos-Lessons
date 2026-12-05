@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+{% include 'part/_hero.html' with short=True %}
+<div class="container {% if not hero %}page{% endif %}" style="{% if hero %}padding-top:24px;{% endif %}padding-bottom:20px">
+  <h1 class="page-title">{{ title }}</h1>
+  <p class="page-sub">{{ items|length }} içerik{% if active_genre %} · {{ active_genre.title }}{% endif %}</p>
+  <div class="toolbar">
+    <nav class="chips" aria-label="Türler">
+      <a class="chip {% if not active_genre %}is-active{% endif %}" href="?sirala={{ sort }}">Tümü</a>
+      {% for g in genres %}<a class="chip {% if active_genre.id == g.id %}is-active{% endif %}" href="?tur={{ g.id }}&sirala={{ sort }}">{{ g.title }}</a>{% endfor %}
+    </nav>
+    <form method="get">
+      {% if active_genre %}<input type="hidden" name="tur" value="{{ active_genre.id }}">{% endif %}
+      <label class="sr-only" for="sirala">Sırala</label>
+      <select class="select" id="sirala" name="sirala" onchange="this.form.submit()">
+        <option value="yeni" {% if sort == 'yeni' %}selected{% endif %}>En yeni</option>
+        <option value="puan" {% if sort == 'puan' %}selected{% endif %}>En yüksek puan</option>
+        <option value="az" {% if sort == 'az' %}selected{% endif %}>A → Z</option>
+      </select>
+    </form>
+  </div>
+  {% if items %}
+    <div class="grid">{% for item in items %}{% include 'part/_card.html' %}{% endfor %}</div>
+  {% else %}
+    <div class="empty"><i class="fa-solid fa-clapperboard"></i><h2>Bu filtrede içerik yok</h2><p>Başka bir tür seçmeyi dene.</p><a class="btn btn-primary" href="?">Filtreyi temizle</a></div>
+  {% endif %}
+</div>
+{% endblock %}

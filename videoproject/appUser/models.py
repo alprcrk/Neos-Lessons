@@ -80,10 +80,50 @@ class Mylist(models.Model):
     profil=models.ForeignKey(Profil, verbose_name=("Profil"), on_delete=models.CASCADE)
     movies= models.ForeignKey(Movie, verbose_name=("Filmler"), on_delete=models.CASCADE, null=True)
     series=models.ForeignKey(Series, verbose_name=("Diziler"), on_delete=models.CASCADE, null=True)
+    added_at = models.DateTimeField(("Eklenme"), auto_now_add=True, null=True)
+
+    class Meta:
+        ordering = ['-added_at', '-id']
+        verbose_name = "Listem kaydı"
+        verbose_name_plural = "Listem"
+
+    @property
+    def item(self):
+        return self.movies or self.series
+
+
+class WatchHistory(models.Model):
+    """Profilin izlediği içerikler; 'İzlemeye devam et' satırını besler."""
+    profil = models.ForeignKey(Profil, verbose_name=("Profil"), on_delete=models.CASCADE, related_name='history')
+    movie = models.ForeignKey(Movie, verbose_name=("Film"), on_delete=models.CASCADE, null=True, blank=True)
+    series = models.ForeignKey(Series, verbose_name=("Dizi"), on_delete=models.CASCADE, null=True, blank=True)
+    episode = models.ForeignKey(SeriesVideo, verbose_name=("Bölüm"), on_delete=models.SET_NULL, null=True, blank=True)
+    watched_at = models.DateTimeField(("Son izleme"), auto_now=True)
+
+    class Meta:
+        ordering = ['-watched_at']
+        verbose_name = "İzleme geçmişi"
+        verbose_name_plural = "İzleme geçmişi"
+
+    @property
+    def item(self):
+        return self.movie or self.series
+
+    def __str__(self):
+        return f"{self.profil} - {self.item}"
 
 class Bildirim(models.Model):
-    name = models.CharField(("Name"), max_length=50)
+    name = models.CharField(("Başlık"), max_length=50)
     description = models.TextField(("Açıklama"), max_length=500)
+    created_at = models.DateTimeField(("Oluşturulma"), auto_now_add=True, null=True)
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        verbose_name = "Bildirim"
+        verbose_name_plural = "Bildirimler"
+
+    def __str__(self):
+        return self.name
 
 # class CreditCard(models.Model):
 #     cc_number = CardNumberField(('Kart Numarası'))

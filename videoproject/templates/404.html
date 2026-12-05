@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Sayfa bulunamadı · Moviex{% endblock %}
+{% block content %}
+<div class="error-page"><div>
+  <div class="error-page__code">404</div>
+  <h1 style="font-size:24px">Bu sahne kurgudan çıkarılmış</h1>
+  <p class="muted">Aradığın sayfa taşınmış, silinmiş ya da hiç var olmamış olabilir.</p>
+  <a class="btn btn-primary" href="{% if request.user.is_authenticated %}{% url 'ProfileUser' %}{% else %}{% url 'indexPage' %}{% endif %}">Ana sayfaya dön</a>
+</div></div>
+{% endblock %}

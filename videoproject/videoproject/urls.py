@@ -18,8 +18,6 @@ urlpatterns = [
     path('Moviex/<pid>/Dizi', Dizindex, name="Dizindex"),
     path('Moviex/<pid>/Film', Filmindex, name="Filmindex"),
     path('Moviex/<pid>/ContentDetail/<sid>',ContentDetail, name='ContentDetail'),
-    # path('Moviex/<pid>/category/all/', index, name="index"),
-    # path('Moviex/<pid>/category/<slug>/', index, name="index"),
     path('Moviex/<pid>/SeriesDetail/<sid>',SeriesDetail, name='SeriesDetail'),
     path('<pid>/ContactUs/', ContactUs, name="ContactUswithpid"),
     path('ContactUs/', ContactUs, name="ContactUs"),
@@ -44,6 +42,9 @@ urlpatterns = [
     path('UserDelete/<id>', UserDelete, name='UserDelete'),
     path('notifications', notifications, name="notifications"),
     path('searchMovies/<pid>', searchMovies, name="searchMovies"),
+    path('api/<pid>/ara/', search_suggest, name="search_suggest"),
+    path('Moviex/<pid>/listem/<str:kind>/<int:item_id>/', toggle_mylist, name="toggle_mylist"),
+    path('yorum/<int:cid>/sil/', comment_delete, name="comment_delete"),
     path('abonelik/', Abonelik, name="Abonelik"),
     path('payment/', payment, name='payment'),
     path('success/', success, name='success'),
@@ -59,3 +60,6 @@ if not settings.DEBUG:
     urlpatterns += [
         re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
     ]
+
+handler404 = 'appMy.views.page_not_found'
+handler500 = 'appMy.views.server_error'

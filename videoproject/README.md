@@ -5,11 +5,29 @@ Neos Yazılım Akademisi'nde ekip olarak geliştirdiğimiz, Django tabanlı film
 ## Özellikler
 
 - Kayıt, e-posta ile hesap aktivasyonu ve e-postayla şifre sıfırlama bağlantısı
-- Hesap başına en fazla 5 profil (çocuk profili dahil)
-- Film / dizi listeleme, arama, "Listem"
-- Yorum ve 1–5 yıldız puanlama
-- Canlı yayınlar
+- Hesap başına en fazla 5 profil; profil başına yaş ayarı (çocuk profili yalnızca yaşına uygun içeriği görür, uygun olmayan sayfalar açılmaz)
+- Ana sayfada öne çıkanlar vitrini, "İzlemeye devam et", Listem, yeni eklenenler, en yüksek puanlılar, canlı yayınlar ve tür satırları
+- Film / dizi sayfalarında tür filtresi ve sıralama (en yeni, puan, A→Z)
+- Başlık, oyuncu, yönetmen ve türde arama; Türkçe karakter duyarlı, yazarken canlı öneri
+- Sayfa yenilemeden Listeme ekle / çıkar
+- İzleme geçmişi; dizilerde kaldığın bölüm, önceki / sonraki bölüm
+- Yorum ve 1–5 yıldız puanlama, puan dağılımı, kendi yorumunu silme
+- Canlı TV kanalları (HLS), kanal geçişi
+- Yeni film/dizi eklendiğinde otomatik bildirim
+- İletişim formu (mesajlar admin panelinde), özel 404 / 500 sayfaları
 - iyzico ile aylık / yıllık abonelik ödemesi (test ortamı); izleme sayfaları yalnızca aktif abonelere açık
+- Gelişmiş admin paneli: görsel önizleme, arama, filtreler, puan sütunu
+
+## Arayüz
+
+Tek bir tasarım sistemi (`appMy/static/moviex/app.css` + `app.js`) kullanılır; Bootstrap/jQuery bağımlılığı yoktur.
+Koyu tema, mobilde alt menü, yatay kaydırılan içerik satırları ve erişilebilir formlar içerir.
+
+## Testler
+
+```bash
+python manage.py test appUser appMy
+```
 
 ## Kurulum
 

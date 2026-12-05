@@ -1,11 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <h1> İşlem Başarılı </h1>
-    <a href="{% url 'ProfileUser' %}">Devam Etmek İçin Tıklayınız.</a>
-</head>
-<body>
-{{ success }}
-</body>
-</html>
+{% extends 'base.html' %}
+{% block title %}Ödeme başarılı · Moviex{% endblock %}
+{% block content %}
+<div class="container page"><div class="result panel">
+  <div class="result__icon result__icon--ok"><i class="fa-solid fa-check"></i></div>
+  <h1 style="font-size:26px">Aboneliğin aktif!</h1>
+  <p class="muted">Ödemen alındı. Artık tüm film, dizi ve canlı yayınları izleyebilirsin.</p>
+  <a class="btn btn-primary btn-lg" href="{% url 'ProfileUser' %}">İzlemeye başla</a>
+</div></div>
+{% endblock %}

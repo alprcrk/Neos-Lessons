@@ -307,9 +307,14 @@ def ProfileEdit(request, pid):
             else:
                 profil.name = name
         profil.save()
+        messages.success(request, "Profil ayarların kaydedildi.")
+        return redirect('ProfileEdit', pid=profil.id)
 
     context = {
         "profil": profil,
+        "title": "Profil ayarları",
+        'spectators': SPECTATOR,
+        'languages': LANGUAGE,
         'profilfoto': profilfoto,
         'categorys': Category.objects.all(),
         'profils': profils,
@@ -353,6 +358,8 @@ def Account(request, pid):
         else:
             user.username = username
             user.email = email
+            user.first_name = (request.POST.get("name-edit") or user.first_name).strip()[:150]
+            user.last_name = (request.POST.get("sname-edit") or user.last_name).strip()[:150]
             user.save()
             userinfo.tel = tel
             userinfo.dogum_tarihi = dogum_tarihi
@@ -411,14 +418,16 @@ def UserDelete(request, id):
 # LİSTEYE EKLEME
 @login_required(login_url="/LoginUser/")
 def AddList(request, pid):
+    from appMy import catalog
     profil = get_own_profil(request, pid)
+    rows = Mylist.objects.filter(profil=profil).select_related('movies', 'series')
+    items = [r.item for r in rows if r.item and catalog.can_view(profil, r.item)]
     context = {
         "profil": profil,
-        'categorys': Category.objects.all(),
-        'mylist': Mylist.objects.filter(profil=profil),
-        'subcategory': Subcategory.objects.all(),
-        "seriesvideo": SeriesVideo.objects.all(),
-        "moviesvideo": MoviesVideo.objects.all(),
+        "title": "Listem",
+        "items": items,
+        "list_keys": {f"{i.kind}:{i.id}" for i in items},
+        'mylist': rows,
     }
     return render(request, 'user/listeme_ekle.html', context)
 
@@ -473,7 +482,7 @@ def Abonelik(request):
             request.session['selected_plan'] = 'yillik'
             return redirect('payment')
     # Paket, ödeme başarıyla tamamlanana kadar KULLANICIYA TANIMLANMAZ
-    return render(request, 'abonelik.html')
+    return render(request, 'abonelik.html', {'plans': PLANS, 'userinfo': userinfo})
 
 
 @login_required(login_url="/LoginUser/")
@@ -599,4 +608,5 @@ def fail(request):
 @subscription_required
 def trt1_canli_yayin(request, cid):
     canli = get_object_or_404(CanlıVideo, id=cid)
-    return render(request, 'canli_yayin.html', {'canli': canli})
+    profil = Profil.objects.filter(user=request.user).first()
+    return render(request, 'canli_yayin.html', {'canli': canli, 'channels': CanlıVideo.objects.all(), 'profil': profil})

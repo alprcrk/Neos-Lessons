@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% load static %}
+{% block body_class %}{% endblock %}
+{% block nav %}{% include 'part/_nav_public.html' %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block content %}
+<div class="auth" style="--auth-bg:url('{% static 'img/new-user-img/login_background.jpg' %}')">
+  {% block auth %}{% endblock %}
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+<section class="section">
+  <div class="section__head"><h2 class="section__title">{{ rail_title }}</h2>{% if rail_more %}<a class="section__more" href="{{ rail_more }}">Tümü <i class="fa-solid fa-chevron-right" style="font-size:11px"></i></a>{% endif %}</div>
+  <div class="rail-wrap">
+    <button class="rail-btn rail-btn--prev" type="button" aria-label="Geri" hidden><i class="fa-solid fa-chevron-left"></i></button>
+    <div class="rail">{% for item in rail_items %}{% include 'part/_card.html' %}{% endfor %}</div>
+    <button class="rail-btn rail-btn--next" type="button" aria-label="İleri"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+</section>

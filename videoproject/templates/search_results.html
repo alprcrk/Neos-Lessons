@@ -1,14 +1,23 @@
 {% extends 'base.html' %}
-
-{% block body %}
-  {% if series %}
-    <h2 class="text-light">Arama Sonuçları:</h2>
-    <ul>
-      {% for i in series %}
-        <li class="text-light">{{ i.title }}</li>
-      {% endfor %}
-    </ul>
+{% block content %}
+<div class="container page">
+  <form class="search" role="search" action="{% url 'searchMovies' profil.id %}" method="get" data-search="{% url 'search_suggest' profil.id %}" style="max-width:640px;margin-bottom:26px">
+    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+    <input class="search__input" style="width:100%;height:52px;font-size:16px" name="q" value="{{ q }}" placeholder="Film, dizi, oyuncu, yönetmen veya tür ara" autocomplete="off" aria-label="Ara" {% if not q %}autofocus{% endif %}>
+    <div class="suggest" style="left:0;width:100%"></div>
+  </form>
+  {% if q %}
+    <h1 class="page-title">“{{ q }}” için sonuçlar</h1>
+    <p class="page-sub">{{ items|length }} sonuç bulundu</p>
+    {% if items %}
+      <div class="grid">{% for item in items %}{% include 'part/_card.html' %}{% endfor %}</div>
+    {% else %}
+      <div class="empty"><i class="fa-solid fa-magnifying-glass"></i><h2>Sonuç bulunamadı</h2><p>Farklı bir kelime dene: film adı, oyuncu, yönetmen ya da “Komedi” gibi bir tür.</p><a class="btn btn-primary" href="{% url 'index' profil.id %}">Ana sayfaya dön</a></div>
+    {% endif %}
   {% else %}
-    <p>Arama sonuçları bulunamadı.</p>
+    <h1 class="page-title">Ne izlemek istersin?</h1>
+    <p class="page-sub">Türlere göz at</p>
+    <div class="chips" style="flex-wrap:wrap">{% for g in genres %}<a class="chip" href="?q={{ g.title|urlencode }}">{{ g.title }}</a>{% endfor %}</div>
   {% endif %}
-{% endblock body %}
+</div>
+{% endblock %}

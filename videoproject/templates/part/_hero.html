@@ -1,0 +1,33 @@
+{% load moviex %}
+{% if hero %}
+<section class="hero{% if short %} hero--short{% endif %}" data-hero aria-label="Öne çıkanlar">
+  {% for item in hero %}{% detail_url item profil.id as durl %}{% play_url item profil.id as purl %}
+  <div class="hero__slide {% if forloop.first %}is-active{% endif %}">
+    <div class="hero__media">
+      {% if item.fragman %}
+        <video src="{{ item.fragman.url }}#t=6" data-start="6" {% if item.image %}poster="{{ item.image.url }}"{% endif %} muted loop playsinline preload="{% if forloop.first %}metadata{% else %}none{% endif %}" {% if forloop.first %}autoplay{% endif %}></video>
+      {% elif item.image %}<img src="{{ item.image.url }}" alt="">{% endif %}
+    </div>
+    <div class="hero__content">
+      <div class="hero__eyebrow"><i class="fa-solid fa-fire"></i>{% if item.kind == 'film' %}Film{% else %}Dizi{% endif %} · Öne çıkan</div>
+      <h1 class="hero__title">{{ item.title }}</h1>
+      <div class="meta">
+        {% if item.rating %}<span><i class="fa-solid fa-star"></i> <strong>{{ item.rating|floatformat:1 }}</strong></span>{% endif %}
+        <span>{{ item.release_year }}</span>
+        {% with a=item|age_label %}{% if a %}<span class="pill pill--age">{{ a }}</span>{% endif %}{% endwith %}
+        {% if item.duration %}<span>{{ item.duration|fmt_duration }}</span>{% endif %}
+        <span>{{ item|genres:3 }}</span>
+      </div>
+      <p class="hero__desc" style="margin-top:12px">{{ item.text }}</p>
+      <div class="hero__actions">
+        {% if purl %}<a class="btn btn-light btn-lg" href="{{ purl }}"><i class="fa-solid fa-play"></i>İzle</a>{% endif %}
+        <a class="btn btn-ghost btn-lg" href="{{ durl }}"><i class="fa-solid fa-circle-info"></i>Detaylar</a>
+        {% include 'part/_list_button.html' with small=True %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% if hero|length > 1 %}<div class="hero__dots">{% for item in hero %}<button type="button" aria-label="{{ item.title }}" class="{% if forloop.first %}is-active{% endif %}"></button>{% endfor %}</div>{% endif %}
+  <button class="icon-btn hero__mute" type="button" aria-label="Sesi aç/kapat"><i class="fa-solid fa-volume-xmark"></i></button>
+</section>
+{% endif %}

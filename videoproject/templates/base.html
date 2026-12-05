@@ -1,81 +1,45 @@
-{% load static %}
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}{% endblock title %}</title>
-    <link rel="icon" type="image/x-icon" href="{% static 'img/header-footer-img/Group_55.png' %}">
-    <!-- Font Awesome Icon -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet"/>
-    <!-- MDB Css -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.3.0/mdb.min.css" rel="stylesheet"/>
-    <!-- Boostrap Icon -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.4/font/bootstrap-icons.css">
-    <!-- BOOSTRAP Css -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Swiper Css -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css">
-    <!-- Jquery -->
-    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.0/themes/smoothness/jquery-ui.css">
-    <!-- My Css -->
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    {% block css %}
-        
-    {% endblock css %}
-        
-    <link rel="stylesheet" href="{% static 'css/header.css' %}">
-    <link rel="stylesheet" href="{% static 'css/girisli_header.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="description" content="{% block description %}Moviex — film, dizi ve canlı yayınları tek yerden izle.{% endblock %}">
+  <title>{% block title %}{% if title %}{{ title }} · {% endif %}Moviex{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'img/header-footer-img/Group_55.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="{% static 'moviex/app.css' %}">
+  {% block head %}{% endblock %}
 </head>
-<body>
-    
-    
-    
-    
-     
-     {% block nonheader %}
-     <!-- HEADER START -->
-     {% if request.user.is_authenticated %}
-     {% include 'part/_girisli_header.html' %} 
-     {% else %}
-     {% include 'part/_header.html' %} 
-     {% endif %}
-     <!-- HEADER END -->
-     {% endblock nonheader %}
-        
-    
-    
-    
-    {% block body %}
-    
-    {% endblock body %}
-    {% include 'part/_footer.html' %}
-        
+<body class="{% block body_class %}{% if profil %}has-tabbar{% endif %}{% endblock %}">
+  <a class="sr-only" href="#icerik">İçeriğe geç</a>
+  {% block nav %}
+    {% if profil %}{% include 'part/_nav.html' %}{% else %}{% include 'part/_nav_public.html' %}{% endif %}
+  {% endblock %}
 
+  {% if messages %}
+  <div class="toasts" aria-live="polite">
+    {% for message in messages %}
+    <div class="toast toast--{{ message.tags|default:'info' }}"><p>{{ message }}</p><button type="button" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button></div>
+    {% endfor %}
+  </div>
+  {% endif %}
 
-    <!-- İCON -->
-    <script type="module" src="https://cdn.jsdelivr.net/npm/ionicons/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://cdn.jsdelivr.net/npm/ionicons/dist/ionicons/ionicons.js"></script>
-    <!-- Bootstrap Js -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Swiper Js -->
-    <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
-    <!-- MDB Js -->
-    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/6.2.0/mdb.min.js"></script>
-    <!-- Jquery Js -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://code.jquery.com/ui/1.13.0/jquery-ui.min.js"></script>
-    <!-- Youtube Api -->
-    <script src="https://www.youtube.com/iframe_api"></script>
-    <!-- Slider Js -->
-    <script src="{% static 'js/slider.js' %}"></script>
+  <main id="icerik">{% block content %}{% endblock %}</main>
 
-    
-    
-    {% block js %}
-        
-    {% endblock js %}
-        
+  {% block footer %}{% include 'part/_footer.html' %}{% endblock %}
+  {% block tabbar %}{% if profil %}{% include 'part/_tabbar.html' %}{% endif %}{% endblock %}
+
+  <dialog class="modal" id="confirm-dialog">
+    <div class="modal__head"><h2>Emin misin?</h2><button class="icon-btn" type="button" data-close aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal__body"><p data-confirm-text class="muted"></p></div>
+    <div class="modal__foot"><button class="btn btn-outline" type="button" data-close>Vazgeç</button><button class="btn btn-primary" type="button" data-confirm-ok>Evet, devam et</button></div>
+  </dialog>
+
+  <script src="{% static 'moviex/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

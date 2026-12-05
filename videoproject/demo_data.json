@@ -1,680 +1,695 @@
 [
-{
- "model": "appCategory.category",
- "pk": 1,
- "fields": {
-  "title": "Film",
-  "slug": "film"
- }
-},
-{
- "model": "appCategory.category",
- "pk": 2,
- "fields": {
-  "title": "Dizi",
-  "slug": "dizi"
- }
-},
-{
- "model": "appCategory.category",
- "pk": 4,
- "fields": {
-  "title": "yeni",
-  "slug": "yeni"
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 8,
- "fields": {
-  "title": "Aksiyon",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 9,
- "fields": {
-  "title": "Macera",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 10,
- "fields": {
-  "title": "Komedi",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 11,
- "fields": {
-  "title": "Dram",
-  "slug": "dram"
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 12,
- "fields": {
-  "title": "Bilim Kurgu",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 13,
- "fields": {
-  "title": "Fantastik",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 14,
- "fields": {
-  "title": "Korku",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 15,
- "fields": {
-  "title": "Savaş",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 16,
- "fields": {
-  "title": "Romantik",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 17,
- "fields": {
-  "title": "Belgesel",
-  "slug": ""
- }
-},
-{
- "model": "appCategory.subcategory",
- "pk": 18,
- "fields": {
-  "title": "Anime",
-  "slug": ""
- }
-},
-{
- "model": "appMy.seriesvideo",
- "pk": 2,
- "fields": {
-  "title": "wednesday",
-  "url": "https://vimeo.com/834567955?share=copy",
-  "sezon": "1",
-  "bölüm": "1"
- }
-},
-{
- "model": "appMy.moviesvideo",
- "pk": 1,
- "fields": {
-  "title": "Code-8",
-  "url": "https://vimeo.com/834569121?share=copy"
- }
-},
-{
- "model": "appMy.moviesvideo",
- "pk": 2,
- "fields": {
-  "title": "Ride-On",
-  "url": "https://vimeo.com/834577167?share=copy"
- }
-},
-{
- "model": "appMy.moviesvideo",
- "pk": 3,
- "fields": {
-  "title": "Megan",
-  "url": "https://vimeo.com/834582247?share=copy"
- }
-},
-{
- "model": "appMy.moviesvideo",
- "pk": 4,
- "fields": {
-  "title": "Kutsal Damacana 4",
-  "url": "https://vimeo.com/839169177?share=copy"
- }
-},
-{
- "model": "appMy.moviesvideo",
- "pk": 5,
- "fields": {
-  "title": "49",
-  "url": "https://vimeo.com/839181192?share=copy"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 1,
- "fields": {
-  "title": "TRT 1",
-  "image": "CanlıYayın/trt1.png",
-  "url": "https://trt1.motionworks.video/master.m3u8?hls=1"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 2,
- "fields": {
-  "title": "TRT 2",
-  "image": "CanlıYayın/trt2.png",
-  "url": "https://tv-trt2.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 3,
- "fields": {
-  "title": "TRT BELGESEL",
-  "image": "CanlıYayın/channels4_profile.jpg",
-  "url": "https://d2xwn494f2lep.cloudfront.net/v1/master/80dbfc318ab6b980679b32095ba497236de6d2f9/TRT-Belgesel/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 4,
- "fields": {
-  "title": "TRT HABER",
-  "image": "CanlıYayın/channels4_profile_1.jpg",
-  "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 5,
- "fields": {
-  "title": "TRT SPOR",
-  "image": "CanlıYayın/unnamed.png",
-  "url": "https://trtspor.motionworks.video/master.m3u8?hls="
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 6,
- "fields": {
-  "title": "TRT MÜZİK",
-  "image": "CanlıYayın/channels4_profile_2.jpg",
-  "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 7,
- "fields": {
-  "title": "TRT ÇOCUK",
-  "image": "CanlıYayın/channels4_profile_3.jpg",
-  "url": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 8,
- "fields": {
-  "title": "TRT DİYANET ÇOCUK",
-  "image": "CanlıYayın/trt-cocuk-2042635.jpg",
-  "url": "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 9,
- "fields": {
-  "title": "TRT TÜRK",
-  "image": "CanlıYayın/channels4_profile_4.jpg",
-  "url": "https://tv-trtturk.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 10,
- "fields": {
-  "title": "TRT AVAZ",
-  "image": "CanlıYayın/channels4_profile_5.jpg",
-  "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 11,
- "fields": {
-  "title": "TRT KÜRDİ",
-  "image": "CanlıYayın/channels4_profile_6.jpg",
-  "url": "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 12,
- "fields": {
-  "title": "TRT ARABİ",
-  "image": "CanlıYayın/unnamed_1.png",
-  "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.canlıvideo",
- "pk": 13,
- "fields": {
-  "title": "TRT WORLD",
-  "image": "CanlıYayın/channels4_profile_7.jpg",
-  "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 1,
- "fields": {
-  "title": "Genel İzleyici",
-  "text": "Genel İzleyici Kİtlesi",
-  "image": "None/genelizleyici.gif"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 2,
- "fields": {
-  "title": "7 +",
-  "text": "7 Yaş ve Üzeri için",
-  "image": "None/7yas.gif"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 3,
- "fields": {
-  "title": "13 +",
-  "text": "13 Yaş ve Üzeri için",
-  "image": "None/13yas.gif"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 4,
- "fields": {
-  "title": "18 +",
-  "text": "18 Yaş ve Üzeri için",
-  "image": "None/18yas.gif"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 5,
- "fields": {
-  "title": "Şiddet",
-  "text": "Şiddet / Korku",
-  "image": "None/siddet.gif"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 6,
- "fields": {
-  "title": "Cinsellik",
-  "text": "Cinsellik",
-  "image": "None/cinsellik.gif"
- }
-},
-{
- "model": "appMy.moviemaker",
- "pk": 7,
- "fields": {
-  "title": "Olumsuz Örnek",
-  "text": "Olumsuz Örnek Oluşturabilecek Davranışlar",
-  "image": "None/olumsuz.gif"
- }
-},
-{
- "model": "appMy.movie",
- "pk": 3,
- "fields": {
-  "user": null,
-  "title": "Code-8",
-  "text": "A super-powered construction worker falls in with a group of criminals in order to raise the funds to help his ill mother.",
-  "image": "None/code-8_0Cv84nI.jpg",
-  "yil": 2019,
-  "category": 1,
-  "cast": "Kari MatchettRobbie AmellPenny Eizenga",
-  "director": "Jeff Chan",
-  "writers": "Jeff Chan",
-  "slug": "code-8",
-  "fragman": "None/Code_8_2Z8euLb.mp4",
-  "url": 1,
-  "subcategory": [
-   8,
-   9,
-   11
-  ],
-  "moviemaker": [
-   3,
-   7
-  ]
- }
-},
-{
- "model": "appMy.movie",
- "pk": 4,
- "fields": {
-  "user": null,
-  "title": "Ride-On",
-  "text": "Lao Luo, sevgili atına çok bağlıdır. Atın ondan alınabileceği anlaşıldığında, krizi çözmek için kızı Xiaobao ve erkek arkadaşıyla birlikte bir yolculuğa çıkar.",
-  "image": "None/ride-on.jpg",
-  "yil": 2023,
-  "category": 1,
-  "cast": "Jackie ChanHaocun LiuKevin Guo",
-  "director": "Larry Yang",
-  "writers": "Larry Yang",
-  "slug": null,
-  "fragman": "None/RIDE_ON_Official_Trailer_-_Starring_Jackie_Chan_-_In_North_American_Theaters_April_7.mp4",
-  "url": 2,
-  "subcategory": [
-   8,
-   10,
-   11
-  ],
-  "moviemaker": [
-   1
-  ]
- }
-},
-{
- "model": "appMy.movie",
- "pk": 5,
- "fields": {
-  "user": null,
-  "title": "M3GAN",
-  "text": "M3GAN, bir oyuncak şirketinin robot uzmanı tarafından tasarlanan, bir çocuğun en büyük arkadaşı ve bir ebeveynin en büyük müttefiki olmak üzere programlanmış, gerçeğe yakın bir oyuncak bebektir. Bağlı olduğu çocuk için bir arkadaş, öğretmen, oyuncak ve korkuyucu olmak için dinleyerek ve izleyerek öğrenen bir yapay zekaya sahiptir. 8 yaşında yetim kalan yeğeni Cady (Violet McGraw) ile ilgilenmesi gereken Gemma (Allison Williams) bu ebeveynlik görevine hazırlıksız yakalanır. Kendisini buna hazır h",
-  "image": "None/m3gan.webp",
-  "yil": 2023,
-  "category": 1,
-  "cast": "Allison WilliamsViolet McGrawRonny Chieng",
-  "director": "Gerard Johnstone",
-  "writers": "Akela CooperJames Wan",
-  "slug": null,
-  "fragman": "None/M3GAN_-_Megan_-_Altyazılı_Fragman.mp4",
-  "url": 3,
-  "subcategory": [
-   12,
-   14
-  ],
-  "moviemaker": [
-   3
-  ]
- }
-},
-{
- "model": "appMy.movie",
- "pk": 6,
- "fields": {
-  "user": null,
-  "title": "Kutsal Damacana 4",
-  "text": "Kutsal Damacana 4, yanlışlıkla papaz olan Fikret'in hikayesini konu ediyor. Korku-komedi serisinin bu dördüncü filminde yaptığı bir hata nedeniyle Vatikan'dan kovulan Fikret yurda döner ve bir şeytan kovma işine gider.",
-  "image": "None/kutsal-damacana-4.webp",
-  "yil": 2023,
-  "category": 1,
-  "cast": "Şafak Sezer, Ersin Korkut, Müjde Uzman",
-  "director": "Kamil Çetin",
-  "writers": "Şafak Sezer",
-  "slug": null,
-  "fragman": "None/Kutsal_Damacana_4_-_Fragman.mp4",
-  "url": 4,
-  "subcategory": [
-   10
-  ],
-  "moviemaker": [
-   3
-  ]
- }
-},
-{
- "model": "appMy.movie",
- "pk": 7,
- "fields": {
-  "user": null,
-  "title": "49",
-  "text": "Türkiye yakın tarihinin dikkat çekici olaylarından birinin gerçek hikâyesini konu alan 49, ismini Türkiye’nin Musul Başkonsolosluğu’nda IŞİD militanları tarafından esir tutulan 49 Türk vatandaşından alıyor. 11 Haziran 2014’te binlerce kişilik IŞİD gücü, Irak’ın Musul kentine saldırdı. Irak Cumhuriyeti’ne ait iki tümen ve polis gücü, direnmeden şehri terk edince, bütün Musul, IŞİD’in eline geçti. Türkiye’nin Musul Başkonsolosluğu abluka altına alındı ve İŞİD militanları tara",
-  "image": "None/49.webp",
-  "yil": 2023,
-  "category": 1,
-  "cast": "İsmail Hacıoğlu, Hande Doğandemir",
-  "director": "Hakan İnan",
-  "writers": "İlker Arslan",
-  "slug": null,
-  "fragman": "None/49_-_Fragman.mp4",
-  "url": 5,
-  "subcategory": [
-   8,
-   11
-  ],
-  "moviemaker": [
-   3,
-   5
-  ]
- }
-},
-{
- "model": "appMy.series",
- "pk": 4,
- "fields": {
-  "user": null,
-  "title": "wednesday",
-  "text": "Zeki, alaycı ve azıcık içi geçmiş bir kız olan Wednesday Addams, Nevermore Akademisinde yeni dostlar ve düşmanlar edinirken art arda gerçekleşen cinayetleri araştırır",
-  "image": "None/bg-1_v3oMEPV.jpg",
-  "category": 2,
-  "year": 2022,
-  "cast": "Jenna OrtegaHunter DoohanPercy Hynes White",
-  "director": "Alfred Gough",
-  "writers": "Miles Millar",
-  "slug": "wednesday",
-  "fragman": "None/w-trailer_ZqodLXX.mp4",
-  "subcategory": [
-   10,
-   13
-  ],
-  "moviemaker": [
-   3
-  ],
-  "url": [
-   2
-  ]
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 1,
- "fields": {
-  "image": "avatar_19521-149237_BKI5LhY.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 2,
- "fields": {
-  "image": "avatar_19522-149238.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 3,
- "fields": {
-  "image": "avatar_19916-149388.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 4,
- "fields": {
-  "image": "avatar_19917-149389.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 5,
- "fields": {
-  "image": "avatar_19918-149390.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 6,
- "fields": {
-  "image": "avatar_19919-149391.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 7,
- "fields": {
-  "image": "avatar_19920-149392.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 8,
- "fields": {
-  "image": "avatar_19921-149393.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 9,
- "fields": {
-  "image": "avatar_19924-149394.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 10,
- "fields": {
-  "image": "avatar_19925-149395.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 11,
- "fields": {
-  "image": "avatar_19927-149396.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 12,
- "fields": {
-  "image": "avatar_19928-149397.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 13,
- "fields": {
-  "image": "avatar_19929-149398.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 14,
- "fields": {
-  "image": "avatar_19930-149399.jpeg"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 15,
- "fields": {
-  "image": "logo-p2.png"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 16,
- "fields": {
-  "image": "logo-p3.png"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 17,
- "fields": {
-  "image": "logo-p4.png"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 18,
- "fields": {
-  "image": "logo-p1_b99ezgr.png"
- }
-},
-{
- "model": "appUser.profilfoto",
- "pk": 19,
- "fields": {
-  "image": "logo-cocuk_irYLp8K.png"
- }
-},
-{
- "model": "appUser.packagetype",
- "pk": 1,
- "fields": {
-  "user": null,
-  "title": "Temel Plan"
- }
-},
-{
- "model": "appUser.packagetype",
- "pk": 2,
- "fields": {
-  "user": null,
-  "title": "Standart Plan"
- }
-},
-{
- "model": "appUser.packagetype",
- "pk": 3,
- "fields": {
-  "user": null,
-  "title": "Özel Plan"
- }
-},
-{
- "model": "appUser.packagetype",
- "pk": 4,
- "fields": {
-  "user": null,
-  "title": "yillik"
- }
-},
-{
- "model": "appUser.packagetype",
- "pk": 5,
- "fields": {
-  "user": null,
-  "title": "aylik"
- }
-},
-{
- "model": "appUser.bildirim",
- "pk": 1,
- "fields": {
-  "name": "asdasd",
-  "description": "asdasd"
- }
-}
+  {
+    "model": "appCategory.category",
+    "pk": 1,
+    "fields": {
+      "title": "Film",
+      "slug": "film"
+    }
+  },
+  {
+    "model": "appCategory.category",
+    "pk": 2,
+    "fields": {
+      "title": "Dizi",
+      "slug": "dizi"
+    }
+  },
+  {
+    "model": "appCategory.category",
+    "pk": 4,
+    "fields": {
+      "title": "yeni",
+      "slug": "yeni"
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 8,
+    "fields": {
+      "title": "Aksiyon",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 9,
+    "fields": {
+      "title": "Macera",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 10,
+    "fields": {
+      "title": "Komedi",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 11,
+    "fields": {
+      "title": "Dram",
+      "slug": "dram"
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 12,
+    "fields": {
+      "title": "Bilim Kurgu",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 13,
+    "fields": {
+      "title": "Fantastik",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 14,
+    "fields": {
+      "title": "Korku",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 15,
+    "fields": {
+      "title": "Savaş",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 16,
+    "fields": {
+      "title": "Romantik",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 17,
+    "fields": {
+      "title": "Belgesel",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appCategory.subcategory",
+    "pk": 18,
+    "fields": {
+      "title": "Anime",
+      "slug": ""
+    }
+  },
+  {
+    "model": "appMy.seriesvideo",
+    "pk": 2,
+    "fields": {
+      "title": "Wednesday",
+      "url": "https://vimeo.com/834567955?share=copy",
+      "sezon": "1",
+      "bölüm": "1"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 1,
+    "fields": {
+      "title": "Code-8",
+      "url": "https://vimeo.com/834569121?share=copy"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 2,
+    "fields": {
+      "title": "Ride-On",
+      "url": "https://vimeo.com/834577167?share=copy"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 3,
+    "fields": {
+      "title": "Megan",
+      "url": "https://vimeo.com/834582247?share=copy"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 4,
+    "fields": {
+      "title": "Kutsal Damacana 4",
+      "url": "https://vimeo.com/839169177?share=copy"
+    }
+  },
+  {
+    "model": "appMy.moviesvideo",
+    "pk": 5,
+    "fields": {
+      "title": "49",
+      "url": "https://vimeo.com/839181192?share=copy"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 1,
+    "fields": {
+      "title": "TRT 1",
+      "image": "CanlıYayın/trt1.png",
+      "url": "https://trt1.motionworks.video/master.m3u8?hls=1"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 2,
+    "fields": {
+      "title": "TRT 2",
+      "image": "CanlıYayın/trt2.png",
+      "url": "https://tv-trt2.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 3,
+    "fields": {
+      "title": "TRT BELGESEL",
+      "image": "CanlıYayın/channels4_profile.jpg",
+      "url": "https://d2xwn494f2lep.cloudfront.net/v1/master/80dbfc318ab6b980679b32095ba497236de6d2f9/TRT-Belgesel/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 4,
+    "fields": {
+      "title": "TRT HABER",
+      "image": "CanlıYayın/channels4_profile_1.jpg",
+      "url": "https://tv-trthaber.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 5,
+    "fields": {
+      "title": "TRT SPOR",
+      "image": "CanlıYayın/unnamed.png",
+      "url": "https://trtspor.motionworks.video/master.m3u8?hls="
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 6,
+    "fields": {
+      "title": "TRT MÜZİK",
+      "image": "CanlıYayın/channels4_profile_2.jpg",
+      "url": "https://tv-trtmuzik.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 7,
+    "fields": {
+      "title": "TRT ÇOCUK",
+      "image": "CanlıYayın/channels4_profile_3.jpg",
+      "url": "https://tv-trtcocuk.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 8,
+    "fields": {
+      "title": "TRT DİYANET ÇOCUK",
+      "image": "CanlıYayın/trt-cocuk-2042635.jpg",
+      "url": "https://tv-trtdiyanetcocuk.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 9,
+    "fields": {
+      "title": "TRT TÜRK",
+      "image": "CanlıYayın/channels4_profile_4.jpg",
+      "url": "https://tv-trtturk.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 10,
+    "fields": {
+      "title": "TRT AVAZ",
+      "image": "CanlıYayın/channels4_profile_5.jpg",
+      "url": "https://tv-trtavaz.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 11,
+    "fields": {
+      "title": "TRT KÜRDİ",
+      "image": "CanlıYayın/channels4_profile_6.jpg",
+      "url": "https://tv-trtkurdi.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 12,
+    "fields": {
+      "title": "TRT ARABİ",
+      "image": "CanlıYayın/unnamed_1.png",
+      "url": "https://tv-trtarabi.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.canlıvideo",
+    "pk": 13,
+    "fields": {
+      "title": "TRT WORLD",
+      "image": "CanlıYayın/channels4_profile_7.jpg",
+      "url": "https://tv-trtworld.medya.trt.com.tr/master.m3u8"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 1,
+    "fields": {
+      "title": "Genel İzleyici",
+      "text": "Genel İzleyici Kİtlesi",
+      "image": "None/genelizleyici.gif"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 2,
+    "fields": {
+      "title": "7 +",
+      "text": "7 Yaş ve Üzeri için",
+      "image": "None/7yas.gif"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 3,
+    "fields": {
+      "title": "13 +",
+      "text": "13 Yaş ve Üzeri için",
+      "image": "None/13yas.gif"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 4,
+    "fields": {
+      "title": "18 +",
+      "text": "18 Yaş ve Üzeri için",
+      "image": "None/18yas.gif"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 5,
+    "fields": {
+      "title": "Şiddet",
+      "text": "Şiddet / Korku",
+      "image": "None/siddet.gif"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 6,
+    "fields": {
+      "title": "Cinsellik",
+      "text": "Cinsellik",
+      "image": "None/cinsellik.gif"
+    }
+  },
+  {
+    "model": "appMy.moviemaker",
+    "pk": 7,
+    "fields": {
+      "title": "Olumsuz Örnek",
+      "text": "Olumsuz Örnek Oluşturabilecek Davranışlar",
+      "image": "None/olumsuz.gif"
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 3,
+    "fields": {
+      "user": null,
+      "title": "Code-8",
+      "text": "Süper güçleri olan genç bir inşaat işçisi, hasta annesinin tedavi masraflarını karşılamak için bir suç örgütüyle birlikte çalışmaya başlar.",
+      "image": "None/code-8_0Cv84nI.jpg",
+      "yil": 2019,
+      "category": 1,
+      "cast": "Kari Matchett, Robbie Amell, Penny Eizenga",
+      "director": "Jeff Chan",
+      "writers": "Jeff Chan",
+      "slug": "code-8",
+      "fragman": "None/Code_8_2Z8euLb.mp4",
+      "url": 1,
+      "subcategory": [
+        8,
+        9,
+        11
+      ],
+      "moviemaker": [
+        3,
+        7
+      ],
+      "duration": 98
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 4,
+    "fields": {
+      "user": null,
+      "title": "Ride-On",
+      "text": "Lao Luo, sevgili atına çok bağlıdır. Atın ondan alınabileceği anlaşıldığında, krizi çözmek için kızı Xiaobao ve erkek arkadaşıyla birlikte bir yolculuğa çıkar.",
+      "image": "None/ride-on.jpg",
+      "yil": 2023,
+      "category": 1,
+      "cast": "Jackie Chan, Haocun Liu, Kevin Guo",
+      "director": "Larry Yang",
+      "writers": "Larry Yang",
+      "slug": null,
+      "fragman": "None/RIDE_ON_Official_Trailer_-_Starring_Jackie_Chan_-_In_North_American_Theaters_April_7.mp4",
+      "url": 2,
+      "subcategory": [
+        8,
+        10,
+        11
+      ],
+      "moviemaker": [
+        1
+      ],
+      "duration": 126
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 5,
+    "fields": {
+      "user": null,
+      "title": "M3GAN",
+      "text": "M3GAN, bir oyuncak şirketinin robot uzmanı tarafından tasarlanan, bir çocuğun en büyük arkadaşı ve bir ebeveynin en büyük müttefiki olmak üzere programlanmış, gerçeğe yakın bir oyuncak bebektir. Bağlı olduğu çocuk için bir arkadaş, öğretmen, oyuncak ve korkuyucu olmak için dinleyerek ve izleyerek öğrenen bir yapay zekaya sahiptir. 8 yaşında yetim kalan yeğeni Cady (Violet McGraw) ile ilgilenmesi gereken Gemma (Allison Williams) bu ebeveynlik görevine hazırlıksız yakalanır. Kendisini buna hazır h",
+      "image": "None/m3gan.webp",
+      "yil": 2023,
+      "category": 1,
+      "cast": "Allison Williams, Violet McGraw, Ronny Chieng",
+      "director": "Gerard Johnstone",
+      "writers": "Akela Cooper, James Wan",
+      "slug": null,
+      "fragman": "None/M3GAN_-_Megan_-_Altyazılı_Fragman.mp4",
+      "url": 3,
+      "subcategory": [
+        12,
+        14
+      ],
+      "moviemaker": [
+        3
+      ],
+      "duration": 102
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 6,
+    "fields": {
+      "user": null,
+      "title": "Kutsal Damacana 4",
+      "text": "Kutsal Damacana 4, yanlışlıkla papaz olan Fikret'in hikayesini konu ediyor. Korku-komedi serisinin bu dördüncü filminde yaptığı bir hata nedeniyle Vatikan'dan kovulan Fikret yurda döner ve bir şeytan kovma işine gider.",
+      "image": "None/kutsal-damacana-4.webp",
+      "yil": 2023,
+      "category": 1,
+      "cast": "Şafak Sezer, Ersin Korkut, Müjde Uzman",
+      "director": "Kamil Çetin",
+      "writers": "Şafak Sezer",
+      "slug": null,
+      "fragman": "None/Kutsal_Damacana_4_-_Fragman.mp4",
+      "url": 4,
+      "subcategory": [
+        10
+      ],
+      "moviemaker": [
+        3
+      ],
+      "duration": null
+    }
+  },
+  {
+    "model": "appMy.movie",
+    "pk": 7,
+    "fields": {
+      "user": null,
+      "title": "49",
+      "text": "Türkiye yakın tarihinin dikkat çekici olaylarından birinin gerçek hikâyesini konu alan 49, ismini Türkiye’nin Musul Başkonsolosluğu’nda IŞİD militanları tarafından esir tutulan 49 Türk vatandaşından alıyor. 11 Haziran 2014’te binlerce kişilik IŞİD gücü, Irak’ın Musul kentine saldırdı. Irak Cumhuriyeti’ne ait iki tümen ve polis gücü, direnmeden şehri terk edince, bütün Musul, IŞİD’in eline geçti. Türkiye’nin Musul Başkonsolosluğu abluka altına alındı ve İŞİD militanları tara",
+      "image": "None/49.webp",
+      "yil": 2023,
+      "category": 1,
+      "cast": "İsmail Hacıoğlu, Hande Doğandemir",
+      "director": "Hakan İnan",
+      "writers": "İlker Arslan",
+      "slug": null,
+      "fragman": "None/49_-_Fragman.mp4",
+      "url": 5,
+      "subcategory": [
+        8,
+        11
+      ],
+      "moviemaker": [
+        3,
+        5
+      ],
+      "duration": null
+    }
+  },
+  {
+    "model": "appMy.series",
+    "pk": 4,
+    "fields": {
+      "user": null,
+      "title": "Wednesday",
+      "text": "Zeki, alaycı ve azıcık içi geçmiş bir kız olan Wednesday Addams, Nevermore Akademisinde yeni dostlar ve düşmanlar edinirken art arda gerçekleşen cinayetleri araştırır",
+      "image": "None/bg-1_v3oMEPV.jpg",
+      "category": 2,
+      "year": 2022,
+      "cast": "Jenna Ortega, Hunter Doohan, Percy Hynes White",
+      "director": "Alfred Gough",
+      "writers": "Miles Millar",
+      "slug": "wednesday",
+      "fragman": "None/w-trailer_ZqodLXX.mp4",
+      "subcategory": [
+        10,
+        13
+      ],
+      "moviemaker": [
+        3
+      ],
+      "url": [
+        2
+      ]
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 1,
+    "fields": {
+      "image": "avatar_19521-149237_BKI5LhY.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 2,
+    "fields": {
+      "image": "avatar_19522-149238.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 3,
+    "fields": {
+      "image": "avatar_19916-149388.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 4,
+    "fields": {
+      "image": "avatar_19917-149389.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 5,
+    "fields": {
+      "image": "avatar_19918-149390.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 6,
+    "fields": {
+      "image": "avatar_19919-149391.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 7,
+    "fields": {
+      "image": "avatar_19920-149392.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 8,
+    "fields": {
+      "image": "avatar_19921-149393.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 9,
+    "fields": {
+      "image": "avatar_19924-149394.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 10,
+    "fields": {
+      "image": "avatar_19925-149395.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 11,
+    "fields": {
+      "image": "avatar_19927-149396.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 12,
+    "fields": {
+      "image": "avatar_19928-149397.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 13,
+    "fields": {
+      "image": "avatar_19929-149398.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 14,
+    "fields": {
+      "image": "avatar_19930-149399.jpeg"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 15,
+    "fields": {
+      "image": "logo-p2.png"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 16,
+    "fields": {
+      "image": "logo-p3.png"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 17,
+    "fields": {
+      "image": "logo-p4.png"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 18,
+    "fields": {
+      "image": "logo-p1_b99ezgr.png"
+    }
+  },
+  {
+    "model": "appUser.profilfoto",
+    "pk": 19,
+    "fields": {
+      "image": "logo-cocuk_irYLp8K.png"
+    }
+  },
+  {
+    "model": "appUser.packagetype",
+    "pk": 1,
+    "fields": {
+      "user": null,
+      "title": "Temel Plan"
+    }
+  },
+  {
+    "model": "appUser.packagetype",
+    "pk": 2,
+    "fields": {
+      "user": null,
+      "title": "Standart Plan"
+    }
+  },
+  {
+    "model": "appUser.packagetype",
+    "pk": 3,
+    "fields": {
+      "user": null,
+      "title": "Özel Plan"
+    }
+  },
+  {
+    "model": "appUser.packagetype",
+    "pk": 4,
+    "fields": {
+      "user": null,
+      "title": "yillik"
+    }
+  },
+  {
+    "model": "appUser.packagetype",
+    "pk": 5,
+    "fields": {
+      "user": null,
+      "title": "aylik"
+    }
+  },
+  {
+    "model": "appUser.bildirim",
+    "pk": 1,
+    "fields": {
+      "name": "Moviex'e hoş geldin",
+      "description": "Profilini seç, beğendiğin içerikleri Listem'e ekle ve kaldığın yerden izlemeye devam et.",
+      "created_at": "2026-12-01T09:00:00Z"
+    }
+  },
+  {
+    "model": "appUser.bildirim",
+    "pk": 2,
+    "fields": {
+      "name": "Wednesday yayında",
+      "description": "Wednesday 1. sezon şimdi Moviex'te. Dizi sayfasından bölümlere göz at.",
+      "created_at": "2026-12-03T18:00:00Z"
+    }
+  }
 ]

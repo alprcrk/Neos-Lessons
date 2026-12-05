@@ -1,0 +1,13 @@
+{% load static %}
+<header class="nav nav--public">
+  <a class="nav__logo" href="{% url 'indexPage' %}" aria-label="Moviex ana sayfa"><img src="{% static 'img/header-footer-img/Group 54.png' %}" alt="Moviex" width="148" height="40"></a>
+  <div class="nav__right">
+    {% if request.user.is_authenticated %}
+      {% if request.resolver_match.url_name != 'ProfileUser' %}<a class="btn btn-sm btn-outline" href="{% url 'ProfileUser' %}">Profillerim</a>{% endif %}
+      <a class="btn btn-sm btn-outline" href="{% url 'LogoutUser' %}"><i class="fa-solid fa-arrow-right-from-bracket"></i>Çıkış</a>
+    {% else %}
+      {% if request.resolver_match.url_name != 'LoginUser' %}<a class="btn btn-sm btn-outline" href="{% url 'LoginUser' %}">Giriş yap</a>{% endif %}
+      {% if request.resolver_match.url_name != 'RegisterUser' %}<a class="btn btn-sm btn-primary" href="{% url 'RegisterUser' %}">Üye ol</a>{% endif %}
+    {% endif %}
+  </div>
+</header>
